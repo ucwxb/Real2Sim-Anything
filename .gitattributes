@@ -1,0 +1,4 @@
+*.patch -whitespace
+*.mp4 binary
+*.png binary
+*.jpg binary

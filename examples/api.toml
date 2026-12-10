@@ -1,0 +1,11 @@
+[roles]
+assets = "vision"
+judge = "vision"
+rollout = "vision"
+
+[providers.vision]
+protocol = "responses"
+base_url = "https://api.openai.com/v1"
+key_env = "R2S_API_KEY"
+model = "replace-with-your-vision-model"
+max_tokens = 4096

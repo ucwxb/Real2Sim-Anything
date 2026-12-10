@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "real2sim-anything"
+version = "1.0.0"
+description = "Video-conditioned digital twins with editable USD assets and verified Newton replays"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+readme = "README.md"
+dependencies = ["numpy>=1.26,<2", "tomli-w>=1.0", "Pillow>=10"]
+
+[project.optional-dependencies]
+reconstruction = ["mujoco==3.3.7","usd-core==25.11","scipy>=1.12,<1.18","opencv-python-headless>=4.10,<4.12","h5py>=3.10,<4","trimesh>=4.5,<5","google-crc32c>=1.5,<2"]
+
+[project.scripts]
+real2sim = "real2sim.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["real2sim", "r2s_batch", "r2s_newton"]

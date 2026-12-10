@@ -1,0 +1,4 @@
+{
+  "videos": {"external": "../../runs/drop/replay/external.mp4"},
+  "instruction": "Recover the sphere and the supporting surface from the recorded drop."
+}

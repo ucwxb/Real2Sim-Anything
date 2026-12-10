@@ -1,0 +1,19 @@
+# Release validation
+
+The public entry points were exercised on an RTX 4090 with a provisioned Isaac Sim 6.0.1 runtime. The included Dockerfile describes building the runtime from the official base. The smoke tests used the pre-provisioned image.
+
+| Check | Observed result |
+| --- | --- |
+| Compile, run and grade the ball drop | 160 physics steps, 16 camera frames, all independent checks passed, reward 1 |
+| Recover assets through the vision API | Two USD layers, a blue sphere and a supporting platform. Three billed responses with 5,200 input and 550 output tokens |
+| Refine a known-match scene | The independent verifier and vision judge accepted the baseline |
+| Repair a perturbed scene | Started the sphere at 0.55 m. The first replay failed. The API proposed 0.28 m and the next replay and visual review both passed |
+| Run a newly exported interactive pepper task | The policy executed actions and the verifier returned reward 0 under a four-turn cap. The separate archived successful rollout is displayed on the project page |
+| Run the included interactive slider via the vision API | The policy moved the carriage to the requested position and passed the independent verifier |
+| Check the static project site | All five scene selectors loaded their videos in a browser. The joint plot followed video playback and the mobile layout fit a 390-pixel viewport |
+
+## Contact-sheet optimization
+
+The vision pipeline labels and tiles sampled frames from each view. Writing resized pixels and labels directly into the destination grid removes the second list of full-size tiles. On one recorded wrist video, eight comparisons covered normal, repeated, reversed, uneven-grid, empty and invalid frame selections. The previous and current implementations returned identical JPEG bytes or identical validation errors for those cases.
+
+NVIDIA Nanolize’s token counter at commit `3a1e7f5f28dba0543f3b73a80cf280a6477e3782` measured the extracted `sheet` function at **291 source tokens before and 257 after**. This measurement applies to the function’s source text. The request images stayed byte-identical in the evaluated cases. [Nanolize](https://nvlabs.github.io/nanolize/)

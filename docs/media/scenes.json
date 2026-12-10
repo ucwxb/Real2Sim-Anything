@@ -1,0 +1,67 @@
+[
+  {
+    "slug": "pepper",
+    "title": "Pepper transfer",
+    "kind": "Rigid body",
+    "description": "A pick, lift and release into a bowl.",
+    "frames": 125,
+    "fps": 15,
+    "passed": true,
+    "score": 1.0,
+    "source": "Recorded Oracle",
+    "trajectory_sha256": "8b290b70d5e3ce1fea7ba64c060833bee48b4c8babf1815841cda8a260ea7380",
+    "video_sha256": "9c4e6fab0c7a48365b6a9f6add4127ead22cc5db93ea572a5d0161251ae7f840"
+  },
+  {
+    "slug": "pen",
+    "title": "Pen retrieval",
+    "kind": "Contact",
+    "description": "Grasp a pen inside a translucent cup and place it on the table.",
+    "frames": 199,
+    "fps": 15,
+    "passed": true,
+    "score": 1.0,
+    "source": "Recorded Oracle",
+    "trajectory_sha256": "a7d9dee8c95a7f7b967062a71d32fee115dc03f9d55e3c3e59062dc8293a0c3e",
+    "video_sha256": "40d32c7f8f44456312ff6d88908f697b33af96a712252a71e54595bed12e704b"
+  },
+  {
+    "slug": "microwave",
+    "title": "Microwave door",
+    "kind": "Articulation",
+    "description": "Close a hinged door with the side of the gripper.",
+    "frames": 170,
+    "fps": 15,
+    "passed": false,
+    "score": null,
+    "source": "Repair replay \u00b7 round 11",
+    "trajectory_sha256": "1359bc598fc996d7fff68a6322563d85d99ac56b68e15a0c068ffaf4b03d940b",
+    "video_sha256": "482b4184371e18d982c5826b401f79a69f3334637eb503ec44362bc67596cb15"
+  },
+  {
+    "slug": "towel",
+    "title": "Towel fold",
+    "kind": "Deformable",
+    "description": "Keep the grasp on a layered textile through a single fold.",
+    "frames": 322,
+    "fps": 15,
+    "passed": false,
+    "score": 0.0,
+    "source": "Recorded Oracle",
+    "trajectory_sha256": "1ad10e2971cdbbf7d0755fef98d9105691ffe4a100c3e32f8d10983350ff3e90",
+    "video_sha256": "059ffb9d57c9a2ca53538a49dec369daba044f4b54adfd782c4e675ffcb81e92"
+  },
+  {
+    "slug": "bottle",
+    "title": "Bottle pour",
+    "kind": "Fluid",
+    "description": "Tip a transparent bottle and transfer liquid into a cup.",
+    "frames": 352,
+    "fps": 15,
+    "passed": false,
+    "score": 0.0,
+    "source": "Recorded Oracle",
+    "trajectory_sha256": "cd3754d7ed0661507cbc2e2f7a5b28207072b2dc7937fdc764dbcfea2639f667",
+    "video_sha256": "6e551126012f3664933ad0d39ba94dbf9176f218c0e2a0e2a251f32496f9663d"
+  }
+]

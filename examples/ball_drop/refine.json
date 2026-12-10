@@ -1,0 +1,14 @@
+{
+  "delivery": ".",
+  "verifier": "verify.py",
+  "videos": {"external": "../../runs/drop/replay/external.mp4"},
+  "instruction": "Match the initial position of the ball, contact timing and final resting state.",
+  "parameters": {
+    "initial_center_m": {
+      "layer": "scene.usda",
+      "attribute": "/World/Ball.xformOp:translate",
+      "min": [0, 0, 0.21],
+      "max": [0, 0, 0.65]
+    }
+  }
+}

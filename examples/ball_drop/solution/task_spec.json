@@ -1,0 +1,6 @@
+{
+  "preset": "grasp",
+  "steps": 160,
+  "objects": {"ball": "/World/Ball"},
+  "cameras": {"external": ["/World/Camera", 320, 240]}
+}

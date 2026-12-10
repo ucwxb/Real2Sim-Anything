@@ -1,0 +1,12 @@
+{
+  "preset": "grasp",
+  "steps": 480,
+  "physics_hz": 240,
+  "render_fps": 15,
+  "control_stride": 16,
+  "render_initial": true,
+  "cameras": {"front": ["/World/Camera", 320, 180]},
+  "objects": {"carriage": "/World/Slide/Carriage"},
+  "robots": [{"path": "/World/Slide", "dofs": ["travel"], "initial": [0], "stiffnesses": [600], "dampings": [30]}],
+  "controls": "targets.json"
+}

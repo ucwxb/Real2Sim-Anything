@@ -1,0 +1,59 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    def PhysicsScene "Physics" {}
+    def Xform "Slide" (prepend apiSchemas = ["PhysicsArticulationRootAPI"])
+    {
+        def Xform "Base" (prepend apiSchemas = ["PhysicsRigidBodyAPI","PhysicsMassAPI"])
+        {
+            float physics:mass = 1
+            def Cube "Rail" {
+                double size = 1
+                double3 xformOp:scale = (0.8,0.09,0.06)
+                uniform token[] xformOpOrder = ["xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.3,0.38,0.40)]
+            }
+        }
+        def Xform "Carriage" (prepend apiSchemas = ["PhysicsRigidBodyAPI","PhysicsMassAPI"])
+        {
+            float physics:mass = 0.12
+            def Cube "Block" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+                double size = 1
+                double3 xformOp:translate = (0,0,0.07)
+                double3 xformOp:scale = (0.08,0.12,0.09)
+                uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]
+                color3f[] primvars:displayColor = [(0.97,0.36,0.12)]
+            }
+        }
+        def PhysicsFixedJoint "anchor" {
+            rel physics:body1 = </World/Slide/Base>
+        }
+        def PhysicsPrismaticJoint "travel" (prepend apiSchemas = ["PhysicsDriveAPI:linear"]) {
+            rel physics:body0 = </World/Slide/Base>
+            rel physics:body1 = </World/Slide/Carriage>
+            uniform token physics:axis = "X"
+            float physics:lowerLimit = -0.3
+            float physics:upperLimit = 0.3
+            float drive:linear:physics:stiffness = 600
+            float drive:linear:physics:damping = 30
+            float drive:linear:physics:maxForce = 150
+        }
+    }
+    def DistantLight "Key" {
+        float inputs:intensity = 2200
+        float3 xformOp:rotateXYZ = (35,-25,0)
+        uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+    }
+    def Camera "Camera" {
+        float focalLength = 32
+        double3 xformOp:translate = (0,-1.5,0.75)
+        float xformOp:rotateX = 65
+        uniform token[] xformOpOrder = ["xformOp:translate","xformOp:rotateX"]
+    }
+}

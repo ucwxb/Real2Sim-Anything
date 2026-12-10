@@ -1,0 +1,69 @@
+diff --git a/csrc/splitspace_kernels.cu b/csrc/splitspace_kernels.cu
+index 4000a81..195e070 100644
+--- a/csrc/splitspace_kernels.cu
++++ b/csrc/splitspace_kernels.cu
+@@ -580,7 +580,7 @@ __device__ __forceinline__ float sample_probe_depth_bilin(
+     // Edge-preserving depth interpolation across occlusion discontinuities
+     float d_min = fminf(fminf(d00, d10), fminf(d01, d11));
+     float d_max = fmaxf(fmaxf(d00, d10), fmaxf(d01, d11));
+-    if (d_max - d_min > 85.0f) {
++    if (d_max - d_min > fmaxf(0.5f, 6.0f * d_min / S)) {
+         int ix = min(max(int(fx + 0.5f), 0), S - 1);
+         int iy = min(max(int(fy + 0.5f), 0), S - 1);
+         return probes_rad_cm[base + iy * S + ix];
+@@ -764,22 +764,31 @@ __global__ void k_raster_lightfield_tiles(
+ 
+         float acc_w = 0.0f;
+         float3 acc_rgb = make_float3(0.0f, 0.0f, 0.0f);
+-        float best_err = 1e9f;
++        float3 colors[3];
++        float distances[3], confidence[3];
++        float best_score = -1.0f;
+         float best_t_ray = d_init0;
+ 
+         for (int k = 0; k < s_kcount; ++k) {
+-            float3 prgb;
+-            float pt, perr;
+-            float seed_k = (k == 0) ? t_min_seed : sample_probe_depth_nn(probes_rad_cm, s_pidx[k], S, d);
+-            trace_single_probe(probes_rgb, probes_rad_cm, s_pidx[k], s_ppos[k], S, eye, d, seed_k, prgb, pt, perr);
+-            float vis_w = s_pw[k] / (1.0f + 42.0f * perr * perr);
+-            acc_rgb.x += vis_w * prgb.x;
+-            acc_rgb.y += vis_w * prgb.y;
+-            acc_rgb.z += vis_w * prgb.z;
+-            acc_w += vis_w;
+-            if (perr < best_err) {
+-                best_err = perr;
+-                best_t_ray = pt;
++            float residual;
++            float seed = (k == 0) ? t_min_seed : sample_probe_depth_nn(probes_rad_cm, s_pidx[k], S, d);
++            trace_single_probe(probes_rgb, probes_rad_cm, s_pidx[k], s_ppos[k], S, eye, d, seed,
++                               colors[k], distances[k], residual);
++            // A mismatch of several cubemap texels is strong evidence of an occlusion.
++            float err_texels = residual * S * 0.5f;
++            confidence[k] = s_pw[k] / (1.0f + err_texels * err_texels);
++            if (confidence[k] > best_score) {
++                best_score = confidence[k];
++                best_t_ray = distances[k];
++            }
++        }
++        // A probe looking through a gap can hit a completely different surface.
++        // Only average RGB samples whose hits agree with the chosen depth layer.
++        float depth_band = fmaxf(0.5f, 6.0f * best_t_ray / S);
++        for (int k = 0; k < s_kcount; ++k) {
++            if (fabsf(distances[k] - best_t_ray) <= depth_band) {
++                acc_rgb = f3_add(acc_rgb, f3_mul(colors[k], confidence[k]));
++                acc_w += confidence[k];
+             }
+         }
+         float inv_aw = 1.0f / fmaxf(acc_w, 1e-8f);
+@@ -921,6 +930,10 @@ __global__ void k_raster_lightfield_tiles(
+     }
+ }
+ 
++SPATIALRT_API int spatialrt_cuda_depth_layer_filter_version() {
++    return 1;
++}
++
+ SPATIALRT_API int spatialrt_cuda_kernel_version() {
+     return 0x000100;
+ }
