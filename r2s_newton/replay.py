@@ -508,7 +508,7 @@ def replay(compiled, output, controls, render_from=None, *, online=None, diagnos
                 return
             videos = render_recording(labels, poses, one_at_a_time=True)
         report = "diagnostic-render.json" if diagnostic_capture else "physics.json"
-        write_json(output / report, dict(metrics, ngx_quality=True,
+        write_json(output / report, dict(metrics, renderer="rtx", ngx_quality=True,
                    rt_subframes=render.final_rt_subframes(spec.get("render_rt_subframes")),
                    rendering_state_unchanged=True, videos=videos, resumed_render=True))
         print("Recovered all RTX views from verified Newton states", flush=True)

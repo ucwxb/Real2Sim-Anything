@@ -45,6 +45,13 @@ def Xform "World"
             float drive:linear:physics:maxForce = 150
         }
     }
+    def Cube "Table" {
+        double size = 1
+        double3 xformOp:translate = (0,0,-0.08)
+        double3 xformOp:scale = (1.8,1.4,0.06)
+        uniform token[] xformOpOrder = ["xformOp:translate","xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.53,0.54,0.48)]
+    }
     def DistantLight "Key" {
         float inputs:intensity = 2200
         float3 xformOp:rotateXYZ = (35,-25,0)

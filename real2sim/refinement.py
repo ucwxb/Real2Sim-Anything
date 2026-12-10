@@ -42,16 +42,21 @@ def layers(stage_dir, schema):
     return stages, inventory
 
 
-def change(stage_dir, schema, key, requested):
-    if key not in schema:
+def validate_change(params, key, requested):
+    if not isinstance(key, str) or key not in params:
         raise ValueError("The proposed parameter is outside the declared search space")
-    stages, params = layers(stage_dir, schema)
     attr, current, lo, hi = params[key]
     if not isinstance(requested, list) or any(type(n) not in (float, int) or not math.isfinite(n) for n in requested):
         raise ValueError("A proposal must contain finite numeric components")
     v = np.asarray(requested)
     if v.shape != lo.shape or np.any(v < lo) or np.any(v > hi) or np.array_equal(current, v):
         raise ValueError("The change must be distinct and inside the physical bounds")
+    return attr, v
+
+
+def change(stage_dir, schema, key, requested):
+    stages, params = layers(stage_dir, schema)
+    attr, v = validate_change(params, key, requested)
     original = attr.Get()
     value = float(v[0]) if isinstance(original, float) else type(original)(*requested)
     if not attr.Set(value) or not attr.GetStage().GetRootLayer().Save():
@@ -106,9 +111,20 @@ def refine(pipe, config, rounds):
                   "Use the independent task result and previous measurements.\n" +
                   json.dumps(dict(instruction=spec["instruction"], parameters=schema, values=values,
                                   result=record.get("original"), history=history)))
-        review = provider.request(folder, "oracle", prompt, pictures, round_index=index)
-        if type(review.get("matches")) is not bool or not str(review.get("evidence") or "").strip():
-            raise ValueError("Reviewer must provide a visual verdict and evidence")
+        from r2s_batch.pipeline import cached
+
+        def assess(feedback):
+            return provider.request(folder, "oracle", prompt + "\nValidation feedback: " + feedback,
+                                    pictures, round_index=index)
+
+        def validate_review(result):
+            if (type(result.get("matches")) is not bool
+                    or not isinstance(result.get("evidence"), str) or not result["evidence"].strip()):
+                raise ValueError("Reviewer must provide a visual verdict and evidence")
+            if index < rounds and not (result["matches"] and record.get("status") == "PASS"):
+                validate_change(params, result.get("parameter"), result.get("value"))
+
+        review = cached(folder / "review.json", assess, validate_review)
         accepted = review["matches"] and record.get("status") == "PASS"
         history.append(dict(round=index, values=values, score=record.get("reward"), replay=record.get("status"),
                             review=review, accepted=accepted))

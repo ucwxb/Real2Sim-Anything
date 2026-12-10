@@ -1,5 +1,6 @@
 """Recover editable metric USD assets from synchronized RGB observations."""
 from pathlib import Path
+import re
 
 import numpy as np
 
@@ -12,6 +13,8 @@ from r2s_batch.usd_visual_assets import apply_visual_assets
 
 def build(root, videos, instruction, runtime=None, material_hints=None):
     videos = {name: Path(path).resolve(strict=True) for name, path in videos.items()}
+    if any(not re.fullmatch(r"[A-Za-z0-9_-]+", name) for name in videos):
+        raise ValueError("Use camera names with letters, digits, dashes and underscores")
     if not videos or not instruction.strip():
         raise ValueError("Supply named camera videos and a task instruction")
     clocks = {video_info(path)[:2] for path in videos.values()}

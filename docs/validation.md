@@ -5,11 +5,13 @@ The public entry points were exercised on an RTX 4090 with a provisioned Isaac S
 | Check | Observed result |
 | --- | --- |
 | Compile, run and grade the ball drop | 160 physics steps, 16 camera frames, all independent checks passed, reward 1 |
+| Select SpatialRT for the same ball drop | A fresh GPU replay rendered 16 frames and scored 1. All ten measured trajectory arrays exactly matched the default RTX run |
 | Recover assets through the vision API | Two USD layers, a blue sphere and a supporting platform. Three billed responses with 5,200 input and 550 output tokens |
 | Refine a known-match scene | The independent verifier and vision judge accepted the baseline |
 | Repair a perturbed scene | Started the sphere at 0.55 m. The first replay failed. The API proposed 0.28 m and the next replay and visual review both passed |
 | Run a newly exported interactive pepper task | The policy executed actions and the verifier returned reward 0 under a four-turn cap. The separate archived successful rollout is displayed on the project page |
 | Run the included interactive slider via the vision API | The policy moved the carriage to the requested position and passed the independent verifier |
+| Select SpatialRT for live Oracle observations | Interactive slider built a fresh RGB-D capsule, reported the SpatialRT camera backend and passed the independent verifier |
 | Check the static project site | All five scene selectors loaded their videos in a browser. The joint plot followed video playback and the mobile layout fit a 390-pixel viewport |
 
 ## Contact-sheet optimization

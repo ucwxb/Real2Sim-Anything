@@ -4,6 +4,7 @@ from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 import fcntl
 import multiprocessing
+import os
 from pathlib import Path
 import re
 import shutil
@@ -98,6 +99,12 @@ def run_scene(job):
     tool = batch/"embodiedgen"/name
     with scene_lock(tool):
         state = tool/"asset-campaign-status.json"
+        camera_stamp = tool / "renderer.json"
+        backend = os.environ.get("R2S_RENDERER", "rtx")
+        previous_backend = read(camera_stamp)["renderer"] if camera_stamp.is_file() else "rtx"
+        if (camera_stamp.exists() or state.exists()) and previous_backend != backend:
+            raise ValueError("Select a fresh campaign directory when changing renderer")
+        provider.save(camera_stamp, {"renderer": backend})
         if state.is_file() and read(state)["status"] == "complete" and (tool/"asset-comparison.json").is_file():
             return True
         try:

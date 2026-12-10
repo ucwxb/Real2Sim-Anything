@@ -389,8 +389,16 @@ def execute(compiled, output, log, *, timeout=300, seed=0, stream_output=False, 
 
             def launch(module, arguments):
                 logfile = log.with_name(log.stem + "-" + module + ".log")
-                code = run_container(ident, "/isaac-sim/python.sh", ["-m", "r2s_newton." + module, *arguments],
-                                     logfile, timeout, mounts=mounts, gpu=gpu, env=environment)
+                entry, command = "/isaac-sim/python.sh", ["-m", "r2s_newton." + module, *arguments]
+                if module == "spatialrt_replay":
+                    entry = "/bin/bash"
+                    command = ["-ec", """
+usd=(/isaac-sim/extscache/omni.usd.libs-*)
+export PYTHONPATH="${usd[0]}:${PYTHONPATH}"
+export LD_LIBRARY_PATH="${usd[0]}/bin:${LD_LIBRARY_PATH:-}"
+exec /isaac-sim/python.sh "$@"
+""", "_", *command]
+                code = run_container(ident, entry, command, logfile, timeout, mounts=mounts, gpu=gpu, env=environment)
                 if code:
                     raise Blocked(f"{module} returned {code}. See {logfile}")
             report = "diagnostic-render.json" if render_diagnostic_from is not None else "physics.json"
