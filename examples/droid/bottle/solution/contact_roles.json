@@ -1,0 +1,11 @@
+{
+  "fingers": {
+    "right": [
+      "/World/Franka/Gripper/Robotiq_2F_85/left_inner_finger",
+      "/World/Franka/Gripper/Robotiq_2F_85/right_inner_finger"
+    ]
+  },
+  "objects": {
+    "water_bottle": "/World/Assets/water_bottle"
+  }
+}

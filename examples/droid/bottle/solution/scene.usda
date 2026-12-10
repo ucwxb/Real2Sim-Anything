@@ -1,0 +1,398 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    def PhysicsScene "PhysicsScene"
+    {
+        float physics:gravityMagnitude = 9.81
+    }
+
+    def DomeLight "Ambient"
+    {
+        float inputs:intensity = 500
+    }
+
+    def DistantLight "Light"
+    {
+        float inputs:intensity = 1500
+        float3 xformOp:rotateXYZ = (25, -35, 15)
+        uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+    }
+
+    def "Assets"
+    {
+        def Xform "water_bottle" (
+            prepend references = @./assets/water_bottle.usda@
+        )
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0.836, -0.098, 0.11473999999999998)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "receiving_cup" (
+            prepend references = @./assets/receiving_cup.usda@
+        )
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0.765, 0.027, 0.079)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "dish_soap_bottle" (
+            prepend references = @./assets/dish_soap_bottle.usda@
+        )
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0.867, -0.225, 0.036)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "green_cap_like_piece" (
+            prepend references = @./assets/green_cap_like_piece.usda@
+        )
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0.802, -0.185, 0.041)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "green_loop" (
+            prepend references = @./assets/green_loop.usda@
+        )
+        {
+            quatf xformOp:orient = (0.7410651, 0.6241905, -0.159382, 0.18922499)
+            double3 xformOp:translate = (0.858, -0.31, 0.06)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "yellow_sponge" (
+            prepend references = @./assets/yellow_sponge.usda@
+        )
+        {
+            quatf xformOp:orient = (0.8525245, 0, 0, -0.52268726)
+            double3 xformOp:translate = (0.77, -0.24, 0.051)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "sink_side_wipe" (
+            prepend references = @./assets/sink_side_wipe.usda@
+        )
+        {
+            quatf xformOp:orient = (0.98722726, 0, 0, -0.15931821)
+            double3 xformOp:translate = (0.68, -0.25, 0.036)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "gray_cloth" (
+            prepend references = @./assets/gray_cloth.usda@
+        )
+        {
+            quatf xformOp:orient = (0.9971888, 0, 0, 0.07492971)
+            double3 xformOp:translate = (0.79, 0.39, 0.035)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "black_scoop" (
+            prepend references = @./assets/black_scoop.usda@
+        )
+        {
+            quatf xformOp:orient = (0.99280864, 0, 0, 0.119712204)
+            double3 xformOp:translate = (0.789, 0.171, 0.028)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "large_plate" (
+            prepend references = @./assets/large_plate.usda@
+        )
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0.61, 0.027, 0.035)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "teal_dish" (
+            prepend references = @./assets/teal_dish.usda@
+        )
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0.64, 0.025, 0.039)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "teal_handled_cup" (
+            prepend references = @./assets/teal_handled_cup.usda@
+        )
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0.654, 0.037, 0.053)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "sink_basin_item" (
+            prepend references = @./assets/sink_basin_item.usda@
+        )
+        {
+            quatf xformOp:orient = (0.9887711, 0, 0, -0.14943813)
+            double3 xformOp:translate = (0.75, -0.46, -0.142)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "tiled_countertop" (
+            prepend references = @./assets/tiled_countertop.usda@
+        )
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0.668, 0.015, 0.015)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "sink" (
+            prepend references = @./assets/sink.usda@
+        )
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0.778, -0.527, 0.021)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "faucet" (
+            prepend references = @./assets/faucet.usda@
+        )
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0.956, -0.51, 0.018)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "tiled_backsplash" (
+            prepend references = @./assets/tiled_backsplash.usda@
+        )
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (1.015, -0.075, 0.23)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "wall_outlet" (
+            prepend references = @./assets/wall_outlet.usda@
+        )
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0.95, 0.16, 0.17)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "upper_cabinetry" (
+            prepend references = @./assets/upper_cabinetry.usda@
+        )
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0.865, 0.14, 0.86)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "upper_cabinet_doors" (
+            prepend references = @./assets/upper_cabinet_doors.usda@
+        )
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0.654, -0.257, 0.773)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "base_cabinetry" (
+            prepend references = @./assets/base_cabinetry.usda@
+        )
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0.814, -0.28, -0.42)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "window" (
+            prepend references = @./assets/window.usda@
+        )
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (1.011, -0.436, 0.735)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "floral_curtain" (
+            prepend references = @./assets/floral_curtain.usda@
+        )
+        {
+            quatf xformOp:orient = (0.70710546, 0, 0, 0.7071081)
+            double3 xformOp:translate = (1.02, -0.4, 0.42)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "floor" (
+            prepend references = @./assets/floor.usda@
+        )
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0, 0, -0.85)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "robot_support_platform" (
+            prepend references = @./assets/robot_support_platform.usda@
+        )
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0, 0, -0.025)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Xform "equipment_mount" (
+            prepend references = @./assets/equipment_mount.usda@
+        )
+        {
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0.19, -0.42, 0.46)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+    }
+
+    def Xform "Franka" (
+        prepend references = @./robots/franka_robotiq.usdc@
+    )
+    {
+        matrix4d xformOp:transform:mount = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform:mount"]
+
+        over "Joints"
+        {
+            over "panda_joint1" (
+                prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+            )
+            {
+                float drive:angular:physics:damping = 1.4835298
+                float drive:angular:physics:maxForce = 87
+                float drive:angular:physics:stiffness = 24.43461
+                uniform token drive:angular:physics:type = "force"
+            }
+
+            over "panda_joint2" (
+                prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+            )
+            {
+                float drive:angular:physics:damping = 1.4835298
+                float drive:angular:physics:maxForce = 87
+                float drive:angular:physics:stiffness = 24.43461
+                uniform token drive:angular:physics:type = "force"
+            }
+
+            over "panda_joint3" (
+                prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+            )
+            {
+                float drive:angular:physics:damping = 1.4835298
+                float drive:angular:physics:maxForce = 87
+                float drive:angular:physics:stiffness = 24.43461
+                uniform token drive:angular:physics:type = "force"
+            }
+
+            over "panda_joint4" (
+                prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+            )
+            {
+                float drive:angular:physics:damping = 1.4835298
+                float drive:angular:physics:maxForce = 87
+                float drive:angular:physics:stiffness = 24.43461
+                uniform token drive:angular:physics:type = "force"
+            }
+
+            over "panda_joint5" (
+                prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+            )
+            {
+                float drive:angular:physics:damping = 0.55850536
+                float drive:angular:physics:maxForce = 12
+                float drive:angular:physics:stiffness = 12.217305
+                uniform token drive:angular:physics:type = "force"
+            }
+
+            over "panda_joint6" (
+                prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+            )
+            {
+                float drive:angular:physics:damping = 0.55850536
+                float drive:angular:physics:maxForce = 12
+                float drive:angular:physics:stiffness = 12.217305
+                uniform token drive:angular:physics:type = "force"
+            }
+
+            over "panda_joint7" (
+                prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+            )
+            {
+                float drive:angular:physics:damping = 0.41887903
+                float drive:angular:physics:maxForce = 12
+                float drive:angular:physics:stiffness = 8.726646
+                uniform token drive:angular:physics:type = "force"
+            }
+
+            over "finger_joint" (
+                prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+            )
+            {
+                float drive:angular:physics:damping = 0.017453292
+                float drive:angular:physics:maxForce = 8
+                float drive:angular:physics:stiffness = 1.3962634
+                uniform token drive:angular:physics:type = "force"
+            }
+        }
+
+        over "panda_link8"
+        {
+            def Camera "wrist_left"
+            {
+                float2 clippingRange = (0.01, 100)
+                float focalLength = 18
+                float horizontalAperture = 31.490498
+                float horizontalApertureOffset = -0.2317875
+                token projection = "perspective"
+                float verticalAperture = 17.713406
+                float verticalApertureOffset = 0.28003338
+                matrix4d xformOp:transform:source = ( (-0.008468787396054618, -0.9999169399853539, -0.009715594184939919, 0), (-0.9438004225621036, 0.004782420137022006, 0.33048130178457547, 0), (-0.33040738794953584, 0.01196835778037314, -0.9437625317845617, 0), (-0.07731695115220708, 0.030695553857313547, 0.021521718044491028, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform:source"]
+            }
+        }
+    }
+
+    def Camera "exterior_1_left"
+    {
+        float2 clippingRange = (0.01, 100)
+        float focalLength = 18
+        float horizontalAperture = 91.42857
+        float horizontalApertureOffset = 0
+        token projection = "perspective"
+        float verticalAperture = 51.42857
+        float verticalApertureOffset = 0
+        matrix4d xformOp:transform:source = ( (-0.9858876732400698, -0.16709877007060264, -0.010173337415684908, 0), (0.00694731756875773, -0.10155531450785688, 0.9948056357268033, 0), (-0.16726395467009722, 0.9806959361270456, 0.10128302094634384, 0), (0.5716189895618047, 0.3320812208133904, 0.4270780497056699, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform:source"]
+    }
+
+    def Camera "exterior_2_left"
+    {
+        float2 clippingRange = (0.01, 100)
+        float focalLength = 18
+        float horizontalAperture = 43.82016
+        float horizontalApertureOffset = 0.12635255
+        token projection = "perspective"
+        float verticalAperture = 24.64884
+        float verticalApertureOffset = 0.18717603
+        matrix4d xformOp:transform:source = ( (0.8557238766847189, -0.5135185255205904, -0.06352456862376155, 0), (0.2804071134662724, 0.3570472602565482, 0.8910045480584293, 0), (-0.4348660685650115, -0.7802666069302541, 0.44952811315907626, 0), (0.17054692748163114, -0.6985623832068883, 0.5250122232611245, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform:source"]
+    }
+}
+

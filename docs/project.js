@@ -13,12 +13,15 @@ async function load() {
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
     v.pause();v.poster='media/'+slug+'.jpg';v.src='media/'+slug+'.mp4';v.load();
     el('kind').textContent=s.kind.toUpperCase();el('scene-title').textContent=s.title;
-    el('score').textContent=s.passed?'Oracle · passed':s.score===null?'Repair · unverified':'Oracle · score 0';
+    el('score').textContent=(s.source.startsWith('Repair')?'Repair':'Oracle')+' · '+(s.passed?'passed':'score '+s.score);
     el('score').dataset.pass=s.passed;
     el('scene-description').textContent=s.description;
+    el('demo-link').hidden=!['microwave','bottle'].includes(slug);
+    const url=new URL(location.href);url.searchParams.set('scene',slug);history.replaceState(null,'',url);
     el('spec').textContent=s.source+' · '+s.frames+' frames · '+s.fps+' fps · 640×360 / view';
   }
-  select('pepper');
+  const requested=new URLSearchParams(location.search).get('scene');
+  select(scenes.some(s=>s.slug===requested)?requested:'pepper');
   const samples=await (await fetch('media/pepper-joints.json')).json(), player=el('policy-video'),canvas=el('joints');
   const colors=['#375966','#b54a32','#526d35','#715093','#297c86','#926013','#5570a0'];
   colors.forEach((color,i)=>{const tag=document.createElement('span');tag.style.color=color;tag.textContent='J'+(i+1);el('axes').append(tag);});

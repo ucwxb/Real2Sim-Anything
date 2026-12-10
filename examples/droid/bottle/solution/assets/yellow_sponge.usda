@@ -1,0 +1,26 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    customData = {
+        dictionary r2s = {
+            string physicsKind = "deformable"
+        }
+    }
+)
+{
+    def Mesh "RestSurface"
+    {
+        uniform bool doubleSided = 1
+        int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3]
+        int[] faceVertexIndices = [0, 1, 4, 0, 4, 3, 1, 2, 4, 2, 5, 4, 3, 4, 6, 4, 7, 6, 4, 5, 8, 4, 8, 7]
+        point3f[] points = [(-0.048, -0.026, 0), (0, -0.03, 0), (0.048, -0.026, 0), (-0.052, 0, 0), (0, 0, 0), (0.052, 0, 0), (-0.048, 0.026, 0), (0, 0.03, 0), (0.048, 0.026, 0)]
+        uniform token subdivisionScheme = "none"
+    }
+}
+

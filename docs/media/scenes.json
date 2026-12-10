@@ -10,7 +10,27 @@
     "score": 1.0,
     "source": "Recorded Oracle",
     "trajectory_sha256": "8b290b70d5e3ce1fea7ba64c060833bee48b4c8babf1815841cda8a260ea7380",
-    "video_sha256": "9c4e6fab0c7a48365b6a9f6add4127ead22cc5db93ea572a5d0161251ae7f840"
+    "video_sha256": "86264f5e72f24b8ff830f24f15f6e70a51af376227b7578689d25378563e88a2",
+    "episode": "droid_s00000_r00008",
+    "comparison": [
+      "DROID recording",
+      "Newton RTX"
+    ],
+    "camera_order": [
+      "exterior_1_left",
+      "exterior_2_left",
+      "wrist_left"
+    ],
+    "real_view_sha256": {
+      "exterior_1_left": "3c241e00ab4ef8dadb3421d3b86a10bb28287741854e9de62844c7353d44030e",
+      "exterior_2_left": "d218716d489cdb45ba80f24dd3108e4c429ad02dc2ec59fda654e657e8efe383",
+      "wrist_left": "416f4815a530b95dcbed5dff9ab5c9b392f640dd96d538fc54f68a337035738a"
+    },
+    "rtx_view_sha256": {
+      "exterior_1_left": "ed4d2bff3f8ef57e8abd7f468f8f900c35e78ca9eef418d24197335faebdd400",
+      "exterior_2_left": "14db09f34961c3b299d76401ab1dd3d4e7940a9eb8dcfdd1ad614271ddd7bfbd",
+      "wrist_left": "52139583f982f5ccdd5a3bc856594c1233e8932aab2c415e94fd550a2712c519"
+    }
   },
   {
     "slug": "pen",
@@ -23,20 +43,60 @@
     "score": 1.0,
     "source": "Recorded Oracle",
     "trajectory_sha256": "a7d9dee8c95a7f7b967062a71d32fee115dc03f9d55e3c3e59062dc8293a0c3e",
-    "video_sha256": "40d32c7f8f44456312ff6d88908f697b33af96a712252a71e54595bed12e704b"
+    "video_sha256": "f055ef167b8d2eeb87cb5c0a5e84cbf4b6c5504b512d8ef1a3fbdc671ff79981",
+    "episode": "droid_s00000_r00006",
+    "comparison": [
+      "DROID recording",
+      "Newton RTX"
+    ],
+    "camera_order": [
+      "exterior_1_left",
+      "exterior_2_left",
+      "wrist_left"
+    ],
+    "real_view_sha256": {
+      "exterior_1_left": "f13c23925aba4e2fdf6cd96c1b0b821b493817e4544eae79c68627489fa6629a",
+      "exterior_2_left": "ee247e9a449fe174cf1af1b197a8e5e44c4e6489bc8d6b9f1a53cfc6152b2822",
+      "wrist_left": "3cbf3957386b132dccb90e81fe59243a2c8959ffc3b7c1cb0626e77463c3a153"
+    },
+    "rtx_view_sha256": {
+      "exterior_1_left": "e139605e35576c6e849493e944bbe24b476bbd759c609d3cc95f0b38596e09bd",
+      "exterior_2_left": "e729b92229b34762320313d1594eb72c681406be660c548feaacddb4e3c2caf0",
+      "wrist_left": "d634ebab49fe8d14bbad08d4b6d9ab7212f253cf51338c1c7e2e1021c4ebd7f9"
+    }
   },
   {
     "slug": "microwave",
     "title": "Microwave door",
     "kind": "Articulation",
-    "description": "Close a hinged door with the side of the gripper.",
+    "description": "The gripper pushes the door. At the release milestone the door has rotated 44.85°, below the 50° acceptance threshold.",
     "frames": 170,
     "fps": 15,
     "passed": false,
-    "score": null,
-    "source": "Repair replay \u00b7 round 11",
+    "score": 0,
+    "source": "Repair replay · round 11",
     "trajectory_sha256": "1359bc598fc996d7fff68a6322563d85d99ac56b68e15a0c068ffaf4b03d940b",
-    "video_sha256": "482b4184371e18d982c5826b401f79a69f3334637eb503ec44362bc67596cb15"
+    "video_sha256": "d8de0558197c9df8df8b2f53031b34554b811e297c3cf2675b9b00dd45234f49",
+    "episode": "droid_raw_tri_20231017_161946",
+    "comparison": [
+      "DROID recording",
+      "Newton RTX"
+    ],
+    "camera_order": [
+      "exterior_1_left",
+      "exterior_2_left",
+      "wrist_left"
+    ],
+    "real_view_sha256": {
+      "exterior_1_left": "a23503a3bf7545697c68e654c301bbe870b4cfa004cedeb46f84437c7a8df39e",
+      "exterior_2_left": "66cf0ee5d0400ec8c61baf7d1e5993f4d07a629a7afcc1619ef17a5ba7adc511",
+      "wrist_left": "41ec974ecda16df792901faab09b059dbd9b5d9353501b88dc3f24f83ba2ab79"
+    },
+    "rtx_view_sha256": {
+      "exterior_1_left": "a2be1ebd79102f0b6b33c0e92c0416fdc76b6f54f778171cbabac562930bd651",
+      "exterior_2_left": "9522579b31d93f8ee723d26dffd326e85a1332db06b2bd77bafe13d996f62353",
+      "wrist_left": "46036497519c8bf4b24ebe249c88b41b5df04407bbd790105c8b15310d59d02f"
+    }
   },
   {
     "slug": "towel",
@@ -49,7 +109,27 @@
     "score": 0.0,
     "source": "Recorded Oracle",
     "trajectory_sha256": "1ad10e2971cdbbf7d0755fef98d9105691ffe4a100c3e32f8d10983350ff3e90",
-    "video_sha256": "059ffb9d57c9a2ca53538a49dec369daba044f4b54adfd782c4e675ffcb81e92"
+    "video_sha256": "461d203a2cbc937212383806dee2e3b6dfb87e76cff389bd6d40d4653b453888",
+    "episode": "droid_raw_iliad_20230817_211145",
+    "comparison": [
+      "DROID recording",
+      "Newton RTX"
+    ],
+    "camera_order": [
+      "exterior_1_left",
+      "exterior_2_left",
+      "wrist_left"
+    ],
+    "real_view_sha256": {
+      "exterior_1_left": "608fb3bc80a7e3d4e2c32d85fc6210cc5aa721f7f70cd13b8c48037b59af399d",
+      "exterior_2_left": "a221cf6b54b75c5d802a5cec361961eb8840720be897c2a448b25d8622821488",
+      "wrist_left": "0a8c120b57782f0a35a7a3d26d5e4847e87123859b9534ceaaf74e07d566a10f"
+    },
+    "rtx_view_sha256": {
+      "exterior_1_left": "7ee995e0670519f0ef85161e0149d27a72cacd67391202cc1b4d25a1eec430e1",
+      "exterior_2_left": "fe208122e60b9452af6e78baab37f3b32334f8a0680c2d15f35baec9d9019232",
+      "wrist_left": "1431b9f19eb103e2431f986642cc5dccad8f86603d2fd166a2ff3d0627823815"
+    }
   },
   {
     "slug": "bottle",
@@ -62,6 +142,26 @@
     "score": 0.0,
     "source": "Recorded Oracle",
     "trajectory_sha256": "cd3754d7ed0661507cbc2e2f7a5b28207072b2dc7937fdc764dbcfea2639f667",
-    "video_sha256": "6e551126012f3664933ad0d39ba94dbf9176f218c0e2a0e2a251f32496f9663d"
+    "video_sha256": "7519477db72a21b14d58d31ae334eb7529d65b0bc6e11eb1821425d2d70cf139",
+    "episode": "droid_raw_tri_20231019_163444",
+    "comparison": [
+      "DROID recording",
+      "Newton RTX"
+    ],
+    "camera_order": [
+      "exterior_1_left",
+      "exterior_2_left",
+      "wrist_left"
+    ],
+    "real_view_sha256": {
+      "exterior_1_left": "314abc3dbdab0906c2adfbd629ad541c702cbc20fae619ffd7577919c320d91d",
+      "exterior_2_left": "be54e94841ecd7afc0f5d706f42167d96f7ccee981f4990ff35538d09b017793",
+      "wrist_left": "5d2718d1e041d6103c6dc4fd3073d062ec1b09aeeb3d5bad3ee00bfc0a5b4355"
+    },
+    "rtx_view_sha256": {
+      "exterior_1_left": "9b0227e82ced59bed1525062b181a268819f79d2797d9018e46ad782df49d187",
+      "exterior_2_left": "2f6fe5f47897a4b0446e51e2d36d7d2380128268044061f12c00c5f0e72a57b2",
+      "wrist_left": "7653bc6c616afc94163f6a0f8b11736761872079feb37e1f0c51e2ac853f6219"
+    }
   }
 ]

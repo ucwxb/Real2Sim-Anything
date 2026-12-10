@@ -1,0 +1,229 @@
+{
+  "baseline_sha256": "7f950cd058297009f5ce3749712c4f34b32b89b649d720f1327070b71203b797",
+  "cameras": {
+    "exterior_1_left": {
+      "K": [
+        [
+          261.01959228515625,
+          0.0,
+          330.91363525390625
+        ],
+        [
+          0.0,
+          261.01959228515625,
+          177.7003173828125
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "fovy": 69.18055732614317,
+      "pos": [
+        0.44329950572854715,
+        0.4880541563532688,
+        0.2964862507500979
+      ],
+      "quat": [
+        -0.15697588548200414,
+        -0.08605126367147889,
+        0.6249077604536515,
+        0.7598973893378527
+      ],
+      "serial": "29431508",
+      "source": "recorded DROID camera extrinsics and rectified SVO intrinsics",
+      "status": "fit"
+    },
+    "exterior_2_left": {
+      "K": [
+        [
+          261.14990234375,
+          0.0,
+          326.393310546875
+        ],
+        [
+          0.0,
+          261.14990234375,
+          180.6195068359375
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "fovy": 69.15383002133701,
+      "pos": [
+        0.3772856235034836,
+        -0.38320357836821856,
+        0.28254923703442436
+      ],
+      "quat": [
+        0.788888799825795,
+        0.6144733311134698,
+        0.0064748567720363335,
+        0.005921409419612308
+      ],
+      "serial": "29513368",
+      "source": "recorded DROID camera extrinsics and rectified SVO intrinsics",
+      "status": "fit"
+    },
+    "wrist_left": {
+      "K": [
+        [
+          364.8897705078125,
+          0.0,
+          319.2012023925781
+        ],
+        [
+          0.0,
+          364.8897705078125,
+          176.0198516845703
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "fovy": 52.514215751751,
+      "pos": [
+        -0.07523537910340465,
+        0.031762121838081164,
+        0.023103560266760588
+      ],
+      "quat": [
+        0.11569593908365162,
+        0.7005766573065887,
+        -0.6940684283778807,
+        -0.11864153423543142
+      ],
+      "serial": "16522755",
+      "source": "recorded DROID camera extrinsics and rectified SVO intrinsics",
+      "status": "fit"
+    }
+  },
+  "checks": {
+    "exterior_1_left": {
+      "heldout_residuals_diagonals": {
+        "102": 0.008420577510713774,
+        "132": 0.008508079996432508,
+        "14": 0.008739380741694834,
+        "161": 0.03814498226730189
+      },
+      "selected": true,
+      "serial": "29431508"
+    },
+    "exterior_2_left": {
+      "heldout_residuals_diagonals": {
+        "102": 0.0096908879276591,
+        "132": 0.018258164725081356,
+        "14": 0.006988924555486168,
+        "161": 0.009898446836438575,
+        "44": 0.014433813189097994,
+        "73": 0.013076466710407502
+      },
+      "selected": true,
+      "serial": "29513368"
+    },
+    "wrist_left": {
+      "heldout_mount_angle_p95_deg": 1.0490518968878828e-06,
+      "heldout_mount_p95_m": 1.8246246728479465e-08,
+      "selected": true,
+      "serial": "16522755"
+    }
+  },
+  "episode_id": "TRI+52ca9b6a+2023-10-17-16h-19m-46s",
+  "input_fingerprint": "149f56ef43cb5a552eb06b69c4aea1653e64ea19cc16e9927cc9453a6a1edd36",
+  "intrinsics_release": "https://huggingface.co/KarlP/droid/blob/bcb840c3b496533e0adf548a54b51f2f00057837/intrinsics.json",
+  "intrinsics_sha256": "78c76755b075ae53e74a28c543bb1b185c50aa976458e95fbc9ba880a8cd2d51",
+  "raw_sources": {
+    "metadata_TRI+52ca9b6a+2023-10-17-16h-19m-46s.json": {
+      "bytes": 1790,
+      "sha256": "48d10ae085374717a6c95883ff514f047d26ac13c523443b0cba3186550aa519",
+      "url": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/TRI/success/2023-10-17/Tue_Oct_17_16%3A19%3A46_2023/metadata_TRI%2B52ca9b6a%2B2023-10-17-16h-19m-46s.json"
+    },
+    "trajectory.h5": {
+      "bytes": 1077757,
+      "sha256": "42de997f54b4fc5de926b2d7f01f77f3628fda7b46351bf12038e31f7d66a12d",
+      "url": "https://storage.googleapis.com/gresearch/robotics/droid_raw/1.0.1/TRI/success/2023-10-17/Tue_Oct_17_16%3A19%3A46_2023/trajectory.h5"
+    }
+  },
+  "recorded_intrinsics": {
+    "16522755": {
+      "cameraMatrix": [
+        729.779541015625,
+        638.4024047851562,
+        729.779541015625,
+        352.0397033691406
+      ],
+      "distCoeffs": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "height": 720,
+      "width": 1280
+    },
+    "29431508": {
+      "cameraMatrix": [
+        522.0391845703125,
+        661.8272705078125,
+        522.0391845703125,
+        355.400634765625
+      ],
+      "distCoeffs": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "height": 720,
+      "width": 1280
+    },
+    "29513368": {
+      "cameraMatrix": [
+        522.2998046875,
+        652.78662109375,
+        522.2998046875,
+        361.239013671875
+      ],
+      "distCoeffs": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "height": 720,
+      "width": 1280
+    }
+  },
+  "source_trajectory_sha256": "3b0af5c0ce9ee25a622e98c8843eab423836b06c49bf6f4e35f96865cdb5aa5e",
+  "wrist_housing": "rigid with recorded lens"
+}

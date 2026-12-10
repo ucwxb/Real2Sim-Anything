@@ -1,0 +1,182 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Asset"
+{
+    def Capsule "part_0" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "Z"
+        double height = 0.02066
+        color3f[] primvars:displayColor = [(0.22, 0.48, 0.16)]
+        double radius = 0.0022
+        quatf xformOp:orient = (0.39284542, 0.5879398, 0.39284685, 0.58793765)
+        double3 xformOp:translate = (0.02304, 0.00955, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+    }
+
+    def "Materials"
+    {
+        def Material "part_0" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.65
+            float physics:staticFriction = 0.65
+        }
+
+        def Material "part_1" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.65
+            float physics:staticFriction = 0.65
+        }
+
+        def Material "part_2" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.65
+            float physics:staticFriction = 0.65
+        }
+
+        def Material "part_3" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.65
+            float physics:staticFriction = 0.65
+        }
+
+        def Material "part_4" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.65
+            float physics:staticFriction = 0.65
+        }
+
+        def Material "part_5" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.65
+            float physics:staticFriction = 0.65
+        }
+
+        def Material "part_6" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.65
+            float physics:staticFriction = 0.65
+        }
+
+        def Material "part_7" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.65
+            float physics:staticFriction = 0.65
+        }
+    }
+
+    def Capsule "part_1" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "Z"
+        double height = 0.02066
+        color3f[] primvars:displayColor = [(0.22, 0.48, 0.16)]
+        double radius = 0.0022
+        quatf xformOp:orient = (0.1379472, 0.6935216, 0.13794771, 0.6935191)
+        double3 xformOp:translate = (0.00955, 0.02304, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+    }
+
+    def Capsule "part_2" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "Z"
+        double height = 0.02066
+        color3f[] primvars:displayColor = [(0.22, 0.48, 0.16)]
+        double radius = 0.0022
+        quatf xformOp:orient = (0.1379472, -0.6935216, 0.13794771, -0.6935191)
+        double3 xformOp:translate = (-0.00955, 0.02304, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+    }
+
+    def Capsule "part_3" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "Z"
+        double height = 0.02066
+        color3f[] primvars:displayColor = [(0.22, 0.48, 0.16)]
+        double radius = 0.0022
+        quatf xformOp:orient = (0.39284542, -0.5879398, 0.39284685, -0.58793765)
+        double3 xformOp:translate = (-0.02304, 0.00955, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+    }
+
+    def Capsule "part_4" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "Z"
+        double height = 0.02066
+        color3f[] primvars:displayColor = [(0.22, 0.48, 0.16)]
+        double radius = 0.0022
+        quatf xformOp:orient = (0.58793616, -0.392849, 0.58793837, -0.39284757)
+        double3 xformOp:translate = (-0.02304, -0.00955, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+    }
+
+    def Capsule "part_5" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "Z"
+        double height = 0.02066
+        color3f[] primvars:displayColor = [(0.22, 0.48, 0.16)]
+        double radius = 0.0022
+        quatf xformOp:orient = (0.6935186, -0.13795026, 0.69352114, -0.13794975)
+        double3 xformOp:translate = (-0.00955, -0.02304, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+    }
+
+    def Capsule "part_6" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "Z"
+        double height = 0.02066
+        color3f[] primvars:displayColor = [(0.22, 0.48, 0.16)]
+        double radius = 0.0022
+        quatf xformOp:orient = (0.6935186, 0.13795026, 0.69352114, 0.13794975)
+        double3 xformOp:translate = (0.00955, -0.02304, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+    }
+
+    def Capsule "part_7" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "Z"
+        double height = 0.02066
+        color3f[] primvars:displayColor = [(0.22, 0.48, 0.16)]
+        double radius = 0.0022
+        quatf xformOp:orient = (0.58793616, 0.392849, 0.58793837, 0.39284757)
+        double3 xformOp:translate = (0.02304, -0.00955, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+    }
+}
+

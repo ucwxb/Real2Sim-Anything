@@ -1,0 +1,22 @@
+{
+  "jaw_scale": 1.0,
+  "gripper": "Robotiq 2F-85",
+  "passive_initial": {
+    "left_inner_knuckle_joint": 0.0,
+    "left_inner_finger_joint": 0.0,
+    "right_inner_knuckle_joint": 0.0,
+    "right_inner_finger_joint": 0.0,
+    "right_outer_knuckle_joint": 0.0
+  },
+  "width_mapping": "inverse collision-face gap",
+  "source_stroke_m": 0.085,
+  "source_stroke_basis": "standard Polymetis Robotiq stroke; per-unit metadata unavailable",
+  "model_open_gap_m": 0.0784875373078836,
+  "zero_gap_driver_rad": 0.7305422152797639,
+  "open_limit_frames": 109,
+  "open_limit_max_error_m": 0.0065124626921164025,
+  "gripper_control_source": "action_dict.gripper_position",
+  "initial_gripper_source": "observation.gripper_position[0]",
+  "interval_action": "action[t] drives video frames t to t+1",
+  "source_trajectory_sha256": "5d042e2ea6b02ef4b74afd5084606a314f0be17e5dd516838b55733a53462e53"
+}

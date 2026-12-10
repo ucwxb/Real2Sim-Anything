@@ -14,6 +14,12 @@ The public entry points were exercised on an RTX 4090 with a provisioned Isaac S
 | Select SpatialRT for live Oracle observations | Interactive slider built a fresh RGB-D capsule, reported the SpatialRT camera backend and passed the independent verifier |
 | Check the static project site | All five scene selectors loaded their videos in a browser. The joint plot followed video playback and the mobile layout fit a 390-pixel viewport |
 
+## DROID replay gallery
+
+All five videos pair DROID footage above Newton RTX. The two exterior cameras and wrist camera appear in the same order in both rows. For every task all six source streams have the same frame count and 15 Hz cadence. The [scene catalog](media/scenes.json) identifies the recording and includes hashes of the input videos and of the comparison. Source frames for the pepper and pen clips are 320×180, displayed in 640×360 cells.
+
+The microwave replay reached 21.94° at frame 107 and 44.85° at frame 138. The verifier requires at least 50° from frame 138 through release. The bottle replay retained 3.33 mL in the receiving cup. These measurements grade the archived RTX trajectories shown in the gallery.
+
 ## Contact-sheet optimization
 
 The vision pipeline labels and tiles sampled frames from each view. Writing resized pixels and labels directly into the destination grid removes the second list of full-size tiles. On one recorded wrist video, eight comparisons covered normal, repeated, reversed, uneven-grid, empty and invalid frame selections. The previous and current implementations returned identical JPEG bytes or identical validation errors for those cases.
@@ -22,7 +28,7 @@ NVIDIA Nanolize’s token counter at commit `3a1e7f5f28dba0543f3b73a80cf280a6477
 
 ## Unified Newton pipeline
 
-The host workflows now share the Newton package. Harbor export copies the runtime modules into the task and checks their fingerprint. The standalone MuJoCo replay and its verifier have been removed. Recorded-source adapters still use MuJoCo for forward kinematics.
+The host workflows now share the Newton package. Harbor export copies the runtime modules into the task and checks their fingerprint. The standalone MuJoCo replay and its verifier have been removed. The rigid-body replay uses Newton’s SolverMuJoCo GPU backend, including coupled gripper joints and contact-force measurements. The arm controller calls inverse dynamics for gravity compensation. Recorded-source adapters use MuJoCo for forward kinematics.
 
 Using Nanolize’s pinned tokenizer, the Python source shipped in the API and implementation packages went from 307,915 to 304,366 tokens, including the worker-name compatibility shim. These counts compare the public packages with commit `1adf6b2` and exclude tests, documentation and robot assets. They measure source size. Model API billing is recorded per request.
 

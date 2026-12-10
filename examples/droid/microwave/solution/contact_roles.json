@@ -1,0 +1,17 @@
+{
+  "fingers": {
+    "right": [
+      "/World/Franka/Gripper/Robotiq_2F_85/left_inner_finger",
+      "/World/Franka/Gripper/Robotiq_2F_85/right_inner_finger"
+    ]
+  },
+  "objects": {
+    "blue_capped_container": "/World/Assets/blue_capped_container",
+    "brown_item": "/World/Assets/brown_item",
+    "green_bottle": "/World/Assets/green_bottle",
+    "microwave_door_hinge": "/World/Assets/microwave_door_hinge/Moving",
+    "purple_green_item": "/World/Assets/purple_green_item",
+    "small_white_item": "/World/Assets/small_white_item",
+    "white_shallow_bowl": "/World/Assets/white_shallow_bowl"
+  }
+}

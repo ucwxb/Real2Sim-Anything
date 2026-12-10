@@ -17,13 +17,13 @@
 
 ## Replay gallery
 
-[![Three views of the same pepper-transfer trajectory with RTX above and SpatialRT below](docs/media/pepper.jpg)](https://ucwxb.github.io/Real2Sim-Anything/#replays)
+[![Three camera views of the pepper transfer, with the DROID recording above and Newton RTX below](docs/media/pepper.jpg)](https://ucwxb.github.io/Real2Sim-Anything/#replays)
 
-Open the [replay explorer](https://ucwxb.github.io/Real2Sim-Anything/#replays) to switch between five tasks. The pepper and pen Oracle replays passed. The towel and bottle Oracle replays scored zero. The microwave clip documents an unverified repair. A separate [model-driven pepper transfer](https://ucwxb.github.io/Real2Sim-Anything/#policy) passed all five task checks and includes a synchronized seven-joint trace.
+Open the [replay explorer](https://ucwxb.github.io/Real2Sim-Anything/#replays) to switch between five tasks. The top row shows recorded DROID video and the bottom row shows Newton RTX at the matching frame. Each column uses the same camera. The pepper and pen Oracle replays passed. The towel and bottle Oracle replays scored zero. The round-11 microwave repair also scored zero on regrading: the door reached 44.85° at the release milestone. A separate [model-driven pepper transfer](https://ucwxb.github.io/Real2Sim-Anything/#policy) passed all five task checks and includes a synchronized seven-joint trace.
 
 ## Quickstart
 
-The ball drop includes a USD scene, camera and independent verifier. Use Linux, Python 3.12, Docker with the NVIDIA Container Toolkit, an RTX GPU with at least 16 GiB free, and host installations of `nvidia-smi`, `ffmpeg` and `ffprobe`.
+Use Linux, Python 3.12, Docker with the NVIDIA Container Toolkit, an RTX GPU with at least 16 GiB free, and host installations of `nvidia-smi`, `ffmpeg` and `ffprobe`.
 
 ```bash
 git clone https://github.com/ucwxb/Real2Sim-Anything.git
@@ -31,15 +31,21 @@ cd Real2Sim-Anything
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -e '.[reconstruction]'
-docker build -f containers/newton.Dockerfile -t real2sim-newton:6.0.1 containers
-real2sim run examples/ball_drop --verifier examples/ball_drop/verify.py --out runs/drop
+docker build -f src/r2s_newton/Dockerfile -t real2sim-newton:6.0.1 src/r2s_newton
 ```
 
-Watch `runs/drop/replay/external.mp4` and inspect `runs/drop/grade/eval_record.json`. The [API guide](docs/usage.md) walks through configuring a vision endpoint, reconstructing assets, refining a scene and running an interactive policy.
+Replay either DROID scene with its recorded controls and three calibrated cameras.
+
+| Demo | Run from the repository root | Recording and RTX |
+| --- | --- | --- |
+| Close the microwave door | `python examples/droid/run.py microwave --out runs/microwave` | [Watch the hinge replay](https://ucwxb.github.io/Real2Sim-Anything/?scene=microwave#replays) |
+| Pour from a transparent bottle into a cup | `python examples/droid/run.py bottle --out runs/bottle` | [Watch the liquid replay](https://ucwxb.github.io/Real2Sim-Anything/?scene=bottle#replays) |
+
+Each run writes three videos to `replay/` and a score to `grade/eval_record.json`. See the [demo guide](examples/droid/) for inputs, grading criteria and Harbor export. The [API guide](docs/usage.md) walks through configuring a vision endpoint, reconstructing assets, refining a scene and running an interactive policy.
 
 ## Code layout
 
-Use [`real2sim.Pipeline`](real2sim/api.py) from Python or the `real2sim` CLI. [Newton](r2s_newton/) compiles USD, steps physics, renders observations and grades rollouts. Its [workflows](r2s_newton/workflows/) package handles asset generation, model calls and repair campaigns on the host. Exported Harbor tasks include the Newton runtime and their verifier. Recorded robot descriptions use MuJoCo for kinematics during preparation. Newton runs the scene replay and policy simulation.
+Use [`real2sim.Pipeline`](src/real2sim/api.py) from Python or the `real2sim` CLI. [Newton](src/r2s_newton/) compiles USD, steps physics, renders observations and grades rollouts. Its [workflows](src/r2s_newton/workflows/) package handles asset generation, model calls and repair campaigns on the host. Exported Harbor tasks include the Newton runtime and their verifier. Newton runs both scene replay and policy simulation. Newton’s CUDA SolverMuJoCo handles rigid bodies and contacts. The controller uses MuJoCo for arm gravity compensation and coupled finger joints. DROID preparation also reads MJCF and computes robot kinematics with the MuJoCo Python package. Cloth uses Newton VBD and the liquid demo uses a position-based fluid solver.
 
 ## Resources
 
@@ -53,4 +59,4 @@ Use [`real2sim.Pipeline`](real2sim/api.py) from Python or the `real2sim` CLI. [N
 
 ## License
 
-The project code uses [Apache 2.0](LICENSE). Robot models carry their upstream notices in the asset release. The optional renderer retains its [SpatialRT license](third_party/spatialrt/LICENSE). Datasets and simulator images retain their respective terms.
+The project code uses [Apache 2.0](LICENSE). Robot models carry their upstream notices in the asset release. The optional renderer retains its [SpatialRT license](docs/spatialrt/LICENSE). Datasets and simulator images retain their respective terms.

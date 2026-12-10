@@ -2,3 +2,5 @@
 *.mp4 binary
 *.png binary
 *.jpg binary
+# Keep the original OpenUSD serializer output and its recorded-input checksums.
+examples/droid/**/*.usda whitespace=-blank-at-eof

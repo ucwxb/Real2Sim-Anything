@@ -5,7 +5,7 @@ RTX is the default for reconstruction, scene refinement, replay and live policy 
 ```bash
 git clone https://github.com/SHAILAB-IPEC/SpatialRT SpatialRT
 git -C SpatialRT checkout c99a9f7f6d826ff9f025a8ebf33d811b96509f4e
-git -C SpatialRT apply "$PWD/third_party/spatialrt/depth-layers.patch"
+git -C SpatialRT apply "$PWD/docs/spatialrt/depth-layers.patch"
 mkdir -p SpatialRT/spatialrt/_bin
 nvcc -O3 -arch=sm_89 --use_fast_math --shared -DSPATIALRT_EXPORTS=1 \
   -Xcompiler -fPIC -cudart static SpatialRT/csrc/splitspace_kernels.cu \

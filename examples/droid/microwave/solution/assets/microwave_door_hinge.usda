@@ -1,0 +1,280 @@
+#usda 1.0
+(
+    defaultPrim = "Asset"
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Asset" (
+    prepend apiSchemas = ["PhysicsArticulationRootAPI"]
+)
+{
+    def Xform "Base" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI"]
+    )
+    {
+        def Cylinder "part_6" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            double height = 0.008
+            rel material:binding:physics = </Asset/Materials/part_6>
+            float physics:density = 7800
+            color3f[] primvars:displayColor = [(0.3, 0.3, 0.29)]
+            double radius = 0.007
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0, 0, -0.112)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+
+        def Cylinder "part_7" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            double height = 0.008
+            rel material:binding:physics = </Asset/Materials/part_7>
+            float physics:density = 7800
+            color3f[] primvars:displayColor = [(0.3, 0.3, 0.29)]
+            double radius = 0.007
+            quatf xformOp:orient = (1, 0, 0, 0)
+            double3 xformOp:translate = (0, 0, 0.112)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+    }
+
+    def Xform "Moving" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI"]
+    )
+    {
+        def Cube "part_0" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Asset/Materials/part_0>
+            rel material:binding:physics = </Asset/Materials/part_0>
+            float physics:density = 2450
+            color3f[] primvars:displayColor = [(0.105, 0.11, 0.115)]
+            float[] primvars:displayOpacity = [0.84]
+            double size = 2
+            quatf xformOp:orient = (1, 0, 0, 0)
+            float3 xformOp:scale = (0.2104, 0.004, 0.107)
+            double3 xformOp:translate = (0.2304, -0.005, -0.028)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def Cube "part_1" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Materials/part_1>
+            float physics:density = 1450
+            color3f[] primvars:displayColor = [(0.59, 0.58, 0.55)]
+            double size = 2
+            quatf xformOp:orient = (1, 0, 0, 0)
+            float3 xformOp:scale = (0.2344, 0.014, 0.0145)
+            double3 xformOp:translate = (0.2304, 0, 0.0935)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def Cube "part_2" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Materials/part_2>
+            float physics:density = 1450
+            color3f[] primvars:displayColor = [(0.53, 0.53, 0.51)]
+            double size = 2
+            quatf xformOp:orient = (1, 0, 0, 0)
+            float3 xformOp:scale = (0.2344, 0.014, 0.0135)
+            double3 xformOp:translate = (0.2304, 0, -0.1485)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def Cube "part_3" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Materials/part_3>
+            float physics:density = 1300
+            color3f[] primvars:displayColor = [(0.16, 0.16, 0.16)]
+            double size = 2
+            quatf xformOp:orient = (1, 0, 0, 0)
+            float3 xformOp:scale = (0.012, 0.014, 0.0925)
+            double3 xformOp:translate = (0.008, 0, -0.0135)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def Cube "part_4" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Materials/part_4>
+            float physics:density = 1300
+            color3f[] primvars:displayColor = [(0.21, 0.21, 0.21)]
+            double size = 2
+            quatf xformOp:orient = (1, 0, 0, 0)
+            float3 xformOp:scale = (0.012, 0.014, 0.107)
+            double3 xformOp:translate = (0.4528, 0, -0.028)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def Cube "part_5" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Materials/part_5>
+            float physics:density = 1500
+            color3f[] primvars:displayColor = [(0.43, 0.43, 0.42)]
+            double size = 2
+            quatf xformOp:orient = (1, 0, 0, 0)
+            float3 xformOp:scale = (0.008, 0.0025, 0.061)
+            double3 xformOp:translate = (0.4538, -0.0165, -0.001)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def Cube "part_8" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Materials/part_8>
+            float physics:density = 1300
+            color3f[] primvars:displayColor = [(0.16, 0.16, 0.16)]
+            double size = 2
+            quatf xformOp:orient = (1, 0, 0, 0)
+            float3 xformOp:scale = (0.0055, 0.014, 0.006)
+            double3 xformOp:translate = (0.0145, 0, -0.112)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+
+        def Cube "part_9" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding:physics = </Asset/Materials/part_9>
+            float physics:density = 1300
+            color3f[] primvars:displayColor = [(0.16, 0.16, 0.16)]
+            double size = 2
+            quatf xformOp:orient = (1, 0, 0, 0)
+            float3 xformOp:scale = (0.012, 0.014, 0.0085)
+            double3 xformOp:translate = (0.008, 0, -0.1265)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        }
+    }
+
+    def PhysicsFixedJoint "Anchor"
+    {
+        rel physics:body1 = </Asset/Base>
+        point3f physics:localPos0 = (0, 0, 0)
+        quatf physics:localRot0 = (1, 0, 0, 0)
+    }
+
+    def PhysicsRevoluteJoint "Hinge"
+    {
+        uniform token physics:axis = "X"
+        rel physics:body0 = </Asset/Base>
+        rel physics:body1 = </Asset/Moving>
+        bool physics:collisionEnabled = 1
+        point3f physics:localPos0 = (0, 0, 0)
+        point3f physics:localPos1 = (0, 0, 0)
+        quatf physics:localRot0 = (0.70710677, 0, -0.70710677, 0)
+        quatf physics:localRot1 = (0.70710677, 0, -0.70710677, 0)
+        float physics:lowerLimit = 0
+        float physics:upperLimit = 70
+    }
+
+    def "Materials"
+    {
+        def Material "part_0" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            token outputs:surface.connect = </Asset/Materials/part_0/Surface.outputs:surface>
+            float physics:dynamicFriction = 0.3
+            float physics:staticFriction = 0.3
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.105, 0.11, 0.115)
+                float inputs:opacity = 0.84
+                token outputs:surface
+            }
+        }
+
+        def Material "part_1" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.38
+            float physics:staticFriction = 0.38
+        }
+
+        def Material "part_2" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.38
+            float physics:staticFriction = 0.38
+        }
+
+        def Material "part_3" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.42
+            float physics:staticFriction = 0.42
+        }
+
+        def Material "part_4" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.45
+            float physics:staticFriction = 0.45
+        }
+
+        def Material "part_5" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.48
+            float physics:staticFriction = 0.48
+        }
+
+        def Material "part_6" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.2
+            float physics:staticFriction = 0.2
+        }
+
+        def Material "part_7" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.2
+            float physics:staticFriction = 0.2
+        }
+
+        def Material "part_8" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.42
+            float physics:staticFriction = 0.42
+        }
+
+        def Material "part_9" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.42
+            float physics:staticFriction = 0.42
+        }
+    }
+}
+

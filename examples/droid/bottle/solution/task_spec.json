@@ -1,0 +1,217 @@
+{
+  "cameras": {
+    "exterior_1_left": [
+      "/World/exterior_1_left",
+      640,
+      360
+    ],
+    "exterior_2_left": [
+      "/World/exterior_2_left",
+      640,
+      360
+    ],
+    "wrist_left": [
+      "/World/Franka/panda_link8/wrist_left",
+      640,
+      360
+    ]
+  },
+  "control_stride": 16,
+  "controls": "controls.npz",
+  "evidence": {
+    "binding_files": [
+      "particle-scene.json"
+    ],
+    "contact_filters": [
+      "/World/Franka/Gripper/Robotiq_2F_85/left_inner_finger",
+      "/World/Franka/Gripper/Robotiq_2F_85/right_inner_finger"
+    ],
+    "contact_sensors": [
+      "/World/Assets/water_bottle"
+    ],
+    "particle_scene": "particle-scene.json",
+    "record_all_bodies": true
+  },
+  "nconmax": 8192,
+  "objects": {
+    "water_bottle": "/World/Assets/water_bottle"
+  },
+  "physics_hz": 240,
+  "preset": "grasp",
+  "render_fps": 15,
+  "render_initial": true,
+  "robots": [
+    {
+      "dampings": [
+        85.0,
+        85.0,
+        85.0,
+        85.0,
+        32.0,
+        32.0,
+        24.0,
+        1.0
+      ],
+      "dofs": [
+        "panda_joint1",
+        "panda_joint2",
+        "panda_joint3",
+        "panda_joint4",
+        "panda_joint5",
+        "panda_joint6",
+        "panda_joint7",
+        "finger_joint"
+      ],
+      "gravity_compensation_dofs": [
+        "panda_joint1",
+        "panda_joint2",
+        "panda_joint3",
+        "panda_joint4",
+        "panda_joint5",
+        "panda_joint6",
+        "panda_joint7"
+      ],
+      "initial": [
+        0.25849491357803345,
+        -0.26197460293769836,
+        0.15674330294132233,
+        -2.500767230987549,
+        0.25339776277542114,
+        2.4399218559265137,
+        0.02367774024605751,
+        0.0
+      ],
+      "joint_mechanics": {
+        "followers": {
+          "left_inner_finger_joint": {
+            "driver": "finger_joint",
+            "slope": -1.0,
+            "solref": [
+              0.002,
+              1.0
+            ]
+          },
+          "left_inner_knuckle_joint": {
+            "driver": "finger_joint",
+            "slope": 1.0,
+            "solref": [
+              0.002,
+              1.0
+            ]
+          },
+          "right_inner_finger_joint": {
+            "driver": "finger_joint",
+            "slope": 1.0,
+            "solref": [
+              0.002,
+              1.0
+            ]
+          },
+          "right_inner_knuckle_joint": {
+            "driver": "finger_joint",
+            "slope": -1.0,
+            "solref": [
+              0.002,
+              1.0
+            ]
+          },
+          "right_outer_knuckle_joint": {
+            "driver": "finger_joint",
+            "slope": -1.0,
+            "solref": [
+              0.002,
+              1.0
+            ]
+          }
+        },
+        "joints": {
+          "finger_joint": [
+            0.001,
+            0.02
+          ],
+          "left_inner_finger_joint": [
+            0.001,
+            0.02
+          ],
+          "left_inner_knuckle_joint": [
+            0.001,
+            0.02
+          ],
+          "panda_joint1": [
+            0.1,
+            1.0
+          ],
+          "panda_joint2": [
+            0.1,
+            1.0
+          ],
+          "panda_joint3": [
+            0.1,
+            1.0
+          ],
+          "panda_joint4": [
+            0.1,
+            1.0
+          ],
+          "panda_joint5": [
+            0.1,
+            1.0
+          ],
+          "panda_joint6": [
+            0.1,
+            1.0
+          ],
+          "panda_joint7": [
+            0.1,
+            1.0
+          ],
+          "right_inner_finger_joint": [
+            0.001,
+            0.02
+          ],
+          "right_inner_knuckle_joint": [
+            0.001,
+            0.02
+          ],
+          "right_outer_knuckle_joint": [
+            0.001,
+            0.02
+          ]
+        }
+      },
+      "max_forces": [
+        87.0,
+        87.0,
+        87.0,
+        87.0,
+        12.0,
+        12.0,
+        12.0,
+        8.0
+      ],
+      "passive_linkage": true,
+      "path": "/World/Franka",
+      "stiffnesses": [
+        1400.0,
+        1400.0,
+        1400.0,
+        1400.0,
+        700.0,
+        700.0,
+        500.0,
+        80.0
+      ],
+      "passive_initial": {
+        "left_inner_knuckle_joint": 0.0,
+        "left_inner_finger_joint": 0.0,
+        "right_inner_knuckle_joint": 0.0,
+        "right_inner_finger_joint": 0.0,
+        "right_outer_knuckle_joint": 0.0
+      }
+    }
+  ],
+  "steps": 5616,
+  "grasp_contact_time_s": 0.008333333333333333,
+  "solver_substeps": 4,
+  "contact_generation": "solver_native"
+}
