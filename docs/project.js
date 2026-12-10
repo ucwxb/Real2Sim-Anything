@@ -3,10 +3,24 @@ const el=id=>document.getElementById(id);
 async function load() {
   const response=await fetch('media/scenes.json');
   if(!response.ok)throw Error('Scene catalog is unavailable.');
-  const scenes=await response.json();
+  const scenes=(await response.json()).filter(scene=>scene.passed);
+  const allowMotion=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function playPreview(video) {
+    if(allowMotion) video.play().catch(()=>{ /* The play control remains available. */ });
+  }
+  const observer=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries) {
+      if(isIntersecting) playPreview(target);
+      else target.pause();
+    }
+  });
+  document.querySelectorAll('video[data-preview]').forEach(video=>observer.observe(video));
   const buttons=scenes.map(scene=>{
     const button=document.createElement('button');button.type='button';button.textContent=scene.title;
-    button.onclick=()=>select(scene.slug);el('scene-picks').append(button);return button;
+    button.onclick=()=>{
+      select(scene.slug);
+      const url=new URL(location.href);url.searchParams.set('scene',scene.slug);history.replaceState(null,'',url);
+    };el('scene-picks').append(button);return button;
   });
   function select(slug){
     const index=scenes.findIndex(s=>s.slug===slug),s=scenes[index],v=el('clip');
@@ -16,16 +30,14 @@ async function load() {
     el('score').textContent=(s.source.startsWith('Repair')?'Repair':'Oracle')+' · '+(s.passed?'passed':'score '+s.score);
     el('score').dataset.pass=s.passed;
     el('scene-description').textContent=s.description;
-    const publishedDemo=['microwave','bottle'].includes(slug);
-    el('demo-link').hidden=!publishedDemo;
-    const verifiedReplay=el('verified-replay');
-    verifiedReplay.hidden=!publishedDemo;
-    if(publishedDemo) verifiedReplay.href='media/native/'+slug+'/exterior_1_left.mp4';
-    const url=new URL(location.href);url.searchParams.set('scene',slug);history.replaceState(null,'',url);
+    if(v.getBoundingClientRect().top<innerHeight && v.getBoundingClientRect().bottom>0) playPreview(v);
     el('spec').textContent=s.source+' · '+s.frames+' frames · '+s.fps+' fps · 640×360 / view';
   }
   const requested=new URLSearchParams(location.search).get('scene');
   select(scenes.some(s=>s.slug===requested)?requested:'pepper');
+  if((requested==='microwave'||requested==='bottle') && location.hash==='#replays') {
+    location.replace('#'+requested);
+  }
   const samples=await (await fetch('media/pepper-joints.json')).json(), player=el('policy-video'),canvas=el('joints');
   const colors=['#375966','#b54a32','#526d35','#715093','#297c86','#926013','#5570a0'];
   colors.forEach((color,i)=>{const tag=document.createElement('span');tag.style.color=color;tag.textContent='J'+(i+1);el('axes').append(tag);});

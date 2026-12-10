@@ -30,3 +30,10 @@ header .bar { border-bottom: 1px solid var(--line); }
   nav { gap: 8px; font-size: 12px; }
   .wordmark { gap: 5px; }
 }
+
+.demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px; }
+.demo-card { scroll-margin-top: 5rem; }
+.demo-card video { display: block; width: 100%; height: auto; border-radius: 12px; background: #14171d; }
+.demo-card h3 { margin: 14px 0 4px; }
+.demo-card p { margin: 0 0 8px; }
+.demo-card a { color: #27369f; }

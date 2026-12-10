@@ -36,4 +36,11 @@ A fresh default-RTX ball-drop replay completed 160 Newton steps on an RTX 4090 a
 
 ## Recorded DROID demos
 
-The microwave and transparent-bottle demos run on Newton Steel with Newton SensorCamera. Both passed their original task verifiers in a Python environment without the MuJoCo or MuJoCo Warp packages. The [measured replay results](../README.md#measured-replay-results) link the full videos and score records.
+The microwave and transparent-bottle demos use Newton Steel and SensorCamera. Both passed their original task verifiers without the MuJoCo or MuJoCo Warp packages. Steel replays recorded joint-space controls for rigid bodies and position-based liquid particles. Reconstruction and interactive Harbor policies have separate runtime requirements.
+
+| Demo | Measurement | Evidence |
+| --- | --- | --- |
+| Microwave door | 20.73° at the push checkpoint and 50.28° through release, with finger contact | [Three videos and verifier record](media/native/microwave/) |
+| Transparent bottle | 13.7 cm lift, 111.3° peak tilt, 88.5 mL in the cup and 21.7 mL spilled | [Three videos and verifier record](media/native/bottle/) |
+
+The driven-slider fixture settled at 0.2400 m after 480 Steel steps. The XPBD contact fixture ran for 160 GPU steps with RTX rendering.
