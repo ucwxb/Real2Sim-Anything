@@ -19,7 +19,7 @@ def read(path):
 
 
 def recoverable(error):
-    if "cannot import name 'part_opacity' from 'r2s_batch.scene'" in error:
+    if "cannot import name 'part_opacity'" in error and any(name in error for name in ("r2s_newton.workflows.scene", "r2s_batch.scene")):
         from . import scene
         return callable(getattr(scene, "part_opacity", None))
     return any(reason in error for reason in (
@@ -137,7 +137,7 @@ def main():
                     provider.save(file,dict(failure=failure,count=repeats+1,next_try=time.time()+60*2**repeats,
                                             mode="frozen_round" if resume else "recovery"))
                     with (root/(module+"-recovery.log")).open("a") as out:
-                        args = [sys.executable,"-u","-m","r2s_batch."+module,"--out",str(batch),"--scene",name]
+                        args = [sys.executable,"-u","-m","r2s_newton.workflows."+module,"--out",str(batch),"--scene",name]
                         if resume:
                             args.append("--resume-blocked")
                         children[key]=subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=out,

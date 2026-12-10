@@ -6,10 +6,10 @@ import unittest
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from r2s_batch import droid
-from r2s_batch.native_cost import scene_cost
-from r2s_batch.native_run import contact_budget
-from r2s_batch.usd_assets import initial_support_overlaps
+from r2s_newton.workflows import droid
+from r2s_newton.workflows.native_cost import scene_cost
+from r2s_newton.workflows.native_run import contact_budget
+from r2s_newton.workflows.usd_assets import initial_support_overlaps
 from r2s_newton.contract import digest, inventory
 
 
@@ -21,7 +21,7 @@ def put(path, value):
 class NativeCampaignTests(unittest.TestCase):
     def test_external_stop_resumes_same_native_job_and_keeps_failure_evidence(self):
         from unittest.mock import patch
-        from r2s_batch import native_execution
+        from r2s_newton.workflows import native_execution
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             output, log = root/"output", root/"replay.log"
@@ -44,7 +44,7 @@ class NativeCampaignTests(unittest.TestCase):
 
     def test_budgeted_replay_recovers_only_from_a_sealed_solver_checkpoint(self):
         from unittest.mock import patch
-        from r2s_batch import native_execution
+        from r2s_newton.workflows import native_execution
 
         for has_checkpoint in (False, True):
             with self.subTest(has_checkpoint=has_checkpoint), TemporaryDirectory() as tmp:
@@ -68,7 +68,7 @@ class NativeCampaignTests(unittest.TestCase):
                 self.assertEqual(api.call_count, 2 if has_checkpoint else 1)
 
     def test_repeat_trace_reports_first_divergence_on_physics_clock(self):
-        from r2s_batch.repeatability import compare
+        from r2s_newton.workflows.repeatability import compare
         with TemporaryDirectory() as tmp:
             a, b = Path(tmp)/"a.npz", Path(tmp)/"b.npz"
             poses = np.zeros((3,1,7))
@@ -91,7 +91,7 @@ class NativeCampaignTests(unittest.TestCase):
             self.assertTrue(result["fields"]["q"]["agrees"])
 
     def test_held_load_uses_measured_geometry_without_overwriting_later_repairs(self):
-        from r2s_batch.agibot_landmarks import register_load, solid_geometry, load_bound, register_head
+        from r2s_newton.workflows.agibot_landmarks import register_load, solid_geometry, load_bound, register_head
         part = dict(shape="box", size=[.14,.16,.01], offset_m=[0,0,0], rotation_rad=[0,0,0])
         base = dict(parts=[part], position_m=[0,0,0], rotation_rad=[0,0,0])
         fit = dict(base) | {"parts":[part | {"size":[.11,.16,.01]}], "position_m":[0,0,.19]}
@@ -119,7 +119,7 @@ class NativeCampaignTests(unittest.TestCase):
                 self.assertTrue(load_bound(root,solution))
 
     def test_billing_collision_needs_unique_response_times(self):
-        from r2s_batch.native_billing import reconcile
+        from r2s_newton.workflows.native_billing import reconcile
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             one, two = [root / "scene/usage" / (name + ".json") for name in ("one", "two")]
@@ -142,7 +142,7 @@ class NativeCampaignTests(unittest.TestCase):
 
     def test_opening_drive_compares_derived_geometry_at_machine_precision(self):
         from copy import deepcopy
-        from r2s_batch.droid_opening import same_drive
+        from r2s_newton.workflows.droid_opening import same_drive
         expected = dict(driver="finger", base="base", delay_s=.12, speed_m_s=.09,
                         driver_rad=[0., .5], gap_m=[.085, .04],
                         pads=[dict(body="left", vertices_m=[[.024, .007, .1]])])
@@ -155,7 +155,7 @@ class NativeCampaignTests(unittest.TestCase):
             self.assertFalse(same_drive(measured | {key: change}, expected))
 
     def test_partial_independent_contact_audit_cannot_publish(self):
-        from r2s_batch.native_gallery import check_evidence
+        from r2s_newton.workflows.native_gallery import check_evidence
         with TemporaryDirectory() as tmp:
             tests = Path(tmp)
             rows = [dict(body="pepper", frame=f) for f in (78, 112)]
@@ -173,7 +173,7 @@ class NativeCampaignTests(unittest.TestCase):
                 check_evidence(tests, ["release"], frozen)
 
     def test_delayed_opening_holds_gap_then_tracks_requested_width_at_limited_speed(self):
-        from r2s_batch.droid_opening import stroke
+        from r2s_newton.workflows.droid_opening import stroke
         gaps = stroke([.045, .047, .08, .08, .08, .08], .045, 10., .15, .1)
         np.testing.assert_allclose(gaps, [.045, .045, .045, .047, .052, .062, .072])
 
@@ -194,7 +194,7 @@ class NativeCampaignTests(unittest.TestCase):
 
     def test_wrist_lens_blockage_uses_the_visible_mount_geometry(self):
         from pxr import Usd, UsdGeom
-        from r2s_batch.agibot_camera import housing_coverage
+        from r2s_newton.workflows.agibot_camera import housing_coverage
         stage = Usd.Stage.CreateInMemory()
         bracket = UsdGeom.Mesh.Define(stage,"/Wrist/camera_stand/plate")
         bracket.CreatePointsAttr([(-.1,-.1,.02),(.1,-.1,.02),(.1,.1,.02),(-.1,.1,.02)])
@@ -208,7 +208,7 @@ class NativeCampaignTests(unittest.TestCase):
         self.assertEqual(coverage["vendor"]["blocked_rays"],0)
 
     def test_metric_rectangular_table_keeps_its_board_height_and_supports(self):
-        from r2s_batch.droid_tabletop import rectangular_support
+        from r2s_newton.workflows.droid_tabletop import rectangular_support
         zero = [0,0,0]
         panel = dict(shape="box", size=[.5,.3,.01], offset_m=[0,0,-.01], rotation_rad=zero)
         table = dict(id="table", dynamic=False, position_m=[0,0,.3], rotation_rad=zero, parts=[panel])
@@ -225,8 +225,8 @@ class NativeCampaignTests(unittest.TestCase):
 
     def test_egodex_float32_camera_and_grasp_axis(self):
         from pxr import Usd, UsdGeom
-        from r2s_batch.dual_posture import approached
-        from r2s_batch.usd_scene import camera
+        from r2s_newton.workflows.dual_posture import approached
+        from r2s_newton.workflows.usd_scene import camera
         intrinsic = np.array([[481,0,315],[0,479,242],[0,0,1]],dtype=np.float32)
         stage = Usd.Stage.CreateInMemory()
         camera(stage,"/Camera",intrinsic,640,480)
@@ -242,7 +242,7 @@ class NativeCampaignTests(unittest.TestCase):
         np.testing.assert_array_equal(tilted[0,:3,2],[0,0,-1])
 
     def test_circle_fit_preserves_support_height_and_other_assets(self):
-        from r2s_batch.droid_tabletop import apply_measurement
+        from r2s_newton.workflows.droid_tabletop import apply_measurement
         table=dict(id="table",dynamic=False,position_m=[0.,0.,.1],rotation_rad=[0,0,0],
                    parts=[dict(shape="cylinder",size=[.4,.02],offset_m=[0,0,0],rotation_rad=[0,0,0])])
         cup=dict(id="cup",dynamic=True,position_m=[.1,0,.15],rotation_rad=[0,0,0],
@@ -264,8 +264,8 @@ class NativeCampaignTests(unittest.TestCase):
             self.assertEqual(apply_measurement(root,before),before)
 
     def test_preserve_kit_allocation_failure_without_charging_a_scene_repair(self):
-        from r2s_batch.native_failure import runtime_detail,scene_failure
-        from r2s_batch.native_recover import recoverable
+        from r2s_newton.workflows.native_failure import runtime_detail,scene_failure
+        from r2s_newton.workflows.native_recover import recoverable
         with TemporaryDirectory() as tmp:
             run=Path(tmp)
             out=run/"output"
@@ -281,7 +281,7 @@ class NativeCampaignTests(unittest.TestCase):
             self.assertFalse(recoverable(runtime_detail(out)))
 
     def test_ego_horizontal_placement_needs_independent_stationary_observations(self):
-        from r2s_batch.egodex_landmarks import stationary_placement
+        from r2s_newton.workflows.egodex_landmarks import stationary_placement
         dims = np.array([640,480])
         intrinsic = np.array([[600,0,320],[0,600,240],[0,0,1]])
         down = np.diag([1,-1,-1])
@@ -302,7 +302,7 @@ class NativeCampaignTests(unittest.TestCase):
         self.assertIsNone(stationary_placement([*samples[:-1],moved],dims,0))
 
     def test_numeric_review_ids_bind_exact_original_events_in_order(self):
-        from r2s_batch.pipeline import check_review
+        from r2s_newton.workflows.pipeline import check_review
         events = ["Pick up cup.", "Set cup down."]
         def review(ids):
             return dict(events=[dict(event_index=i,verdict="uncertain",evidence="Cup occluded.") for i in ids],
@@ -316,8 +316,8 @@ class NativeCampaignTests(unittest.TestCase):
 
     def test_translucent_part_reaches_composed_surface_and_keeps_physics(self):
         from pxr import Usd, UsdGeom, UsdPhysics, UsdShade
-        from r2s_batch.usd_assets import missing_opacity_bindings, write_asset
-        from r2s_batch.scene import make_body
+        from r2s_newton.workflows.usd_assets import missing_opacity_bindings, write_asset
+        from r2s_newton.workflows.scene import make_body
         with TemporaryDirectory() as tmp:
             folder = Path(tmp)
             part = dict(shape="sphere",size=[.04],rgb=[.8,.9,.8],density=2400,
@@ -342,7 +342,7 @@ class NativeCampaignTests(unittest.TestCase):
                 make_body(dict(asset,parts=[dict(part,opacity=2)]))
 
     def test_repair_history_uses_measured_assets_and_prior_contact(self):
-        from r2s_batch.native_review import previous_trial
+        from r2s_newton.workflows.native_review import previous_trial
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             prior = root/"round-01"
@@ -358,7 +358,7 @@ class NativeCampaignTests(unittest.TestCase):
             self.assertIsNone(previous_trial(root, 1, {}))
 
     def test_source_ray_reports_the_first_physical_box_on_the_segment(self):
-        from r2s_batch.asset_sightlines import blocked_source_rays
+        from r2s_newton.workflows.asset_sightlines import blocked_source_rays
         def box(x,y):
             part=dict(shape="box",rotation_rad=[0,0,0],offset_m=[0,0,0],size=[.1,.3,.2])
             return dict(dynamic=False,position_m=[x,y,0],rotation_rad=[0,0,0],parts=[part])
@@ -371,7 +371,7 @@ class NativeCampaignTests(unittest.TestCase):
         self.assertEqual(blocked_source_rays({"behind":assets["behind"]},[row],{"camera":[0,0,0]}),[])
 
     def test_native_pinch_tracking_uses_both_measured_finger_bodies(self):
-        from r2s_batch.egodex_landmarks import native_pinch_tracking
+        from r2s_newton.workflows.egodex_landmarks import native_pinch_tracking
         with TemporaryDirectory() as tmp:
             root=Path(tmp)
             put(root/"fit.json",dict(registration_R=np.eye(3).tolist(),registration_t_m=[0,0,0]))
@@ -393,7 +393,7 @@ class NativeCampaignTests(unittest.TestCase):
 
     def test_failed_prefix_uses_completed_control_intervals(self):
         from r2s_newton.partial_replay import save_prefix
-        from r2s_batch.native_failure import finite_prefix
+        from r2s_newton.workflows.native_failure import finite_prefix
         def sample(step):
             return np.full((1,7),step*.02),np.zeros((1,6)),np.array([step]),np.array([0]),np.zeros((1,1,3))
         with TemporaryDirectory() as tmp:
@@ -414,14 +414,14 @@ class NativeCampaignTests(unittest.TestCase):
             self.assertEqual(initial["object_motion"],{})
 
     def test_camera_mount_selection_uses_distinct_heldout_frames(self):
-        from r2s_batch.agibot_camera import visual_fit
+        from r2s_newton.workflows.agibot_camera import visual_fit
         rows=[dict(frame=i,vendor=.045,recorded=.012) for i in range(6)]
         self.assertTrue(visual_fit(rows)[0])
         self.assertFalse(visual_fit([rows[0]]*8)[0])
         self.assertFalse(visual_fit([r|{"recorded":.09} if r["frame"]%2 else r for r in rows])[0])
 
     def test_numerical_repair_preserves_contact_response_and_source_clock(self):
-        from r2s_batch.native_run import refinement_substeps
+        from r2s_newton.workflows.native_run import refinement_substeps
         from r2s_newton.contract import contact_time_constant
         with TemporaryDirectory() as tmp:
             root=Path(tmp)
@@ -436,7 +436,7 @@ class NativeCampaignTests(unittest.TestCase):
                 contact_time_constant(base|{"grasp_contact_time_s":.001})
 
     def test_native_oracle_applies_only_allowed_changes(self):
-        from r2s_batch.native_failure import candidate_edits, merge_adjustment, repair_fields
+        from r2s_newton.workflows.native_failure import candidate_edits, merge_adjustment, repair_fields
         proposal = {"replacements": [{"id": "table"}],
                     "oracle_adjustment": {"registration_offset_m": [.02, 0, 0], "jaw_scale": .95, "gamma": 2}}
         with TemporaryDirectory() as tmp:
@@ -461,7 +461,7 @@ class NativeCampaignTests(unittest.TestCase):
                 merge_adjustment({}, {"jaw_scale": 2})
 
     def test_egodex_visibility_preserves_frozen_intrinsics(self):
-        from r2s_batch.egodex_visibility import camera_rays
+        from r2s_newton.workflows.egodex_visibility import camera_rays
         intrinsic = np.array([[600., 0., 320.], [0., 405., 180.], [0., 0., 1.]])
         source = {"width": 640, "height": 360, "motion": {"intrinsic": intrinsic}}
         rays = camera_rays(source, 3, 3)
@@ -559,7 +559,7 @@ class NativeCampaignTests(unittest.TestCase):
             rate=dict(input=1,cached_input=.5,output=1)
             self.assertEqual(scene_cost(root,rate,rate)["retained"],0)
             from unittest.mock import patch
-            with patch("r2s_batch.native_gallery.qualified",return_value={"status":"accepted"}):
+            with patch("r2s_newton.workflows.native_gallery.qualified",return_value={"status":"accepted"}):
                 self.assertEqual(scene_cost(root,rate,rate)["retained"],0)
                 put(root/"astra-delivery/attempt-01/output/physics.json", dict(finite=True,steps=240))
                 row=scene_cost(root,rate,rate)
@@ -569,7 +569,7 @@ class NativeCampaignTests(unittest.TestCase):
             self.assertAlmostEqual(row["attempt_breakdown"][0]["cost"],60e-6)
 
     def test_round_cost_excludes_later_receipts_and_nets_partial_spend(self):
-        from r2s_batch.native_cost import estimate_rounds
+        from r2s_newton.workflows.native_cost import estimate_rounds
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             rate = dict(input=1_000_000, cached_input=1_000_000, output=0)
@@ -616,7 +616,7 @@ class NativeCampaignTests(unittest.TestCase):
             self.assertEqual(find_program(root,solution,"source"),(None,None))
 
     def test_recover_interrupted_capture_only_for_its_frozen_program(self):
-        from r2s_batch.native_recover import interrupted_native_render
+        from r2s_newton.workflows.native_recover import interrupted_native_render
         with TemporaryDirectory() as tmp:
             run = Path(tmp)
             solution = run / "solution"
@@ -639,7 +639,7 @@ class NativeCampaignTests(unittest.TestCase):
             self.assertFalse(interrupted_native_render(run, "source"))
 
     def test_recover_legacy_rejected_edit_requires_measured_round_evidence(self):
-        from r2s_batch.native_recover import rejected_native_edit
+        from r2s_newton.workflows.native_recover import rejected_native_edit
         error = "ValueError: next-candidate: invalid model response after 2 attempts: Recorded robot source frame is fixed"
         with TemporaryDirectory() as tmp:
             run = Path(tmp)
@@ -656,7 +656,7 @@ class NativeCampaignTests(unittest.TestCase):
             self.assertTrue(rejected_native_edit(run, runtime))
 
     def test_recover_interrupted_astra_replay_from_paid_response(self):
-        from r2s_batch.native_recover import interrupted_astra_replay
+        from r2s_newton.workflows.native_recover import interrupted_astra_replay
         with TemporaryDirectory() as tmp:
             attempt = Path(tmp)
             put(attempt / "solution/task_spec.json", {})
@@ -673,7 +673,7 @@ class NativeCampaignTests(unittest.TestCase):
             self.assertFalse(interrupted_astra_replay(attempt))
 
     def test_g1_inverse_encoder_uses_independent_open_and_closed_endpoints(self):
-        from r2s_batch.agibot_gripper import CLOSED, OPEN, driver_positions
+        from r2s_newton.workflows.agibot_gripper import CLOSED, OPEN, driver_positions
         encoders=np.stack([OPEN-2,OPEN,(OPEN+CLOSED)/2,CLOSED,CLOSED+2])
         np.testing.assert_allclose(driver_positions(encoders),[[1,1],[1,1],[.5,.5],[0,0],[0,0]])
         np.testing.assert_allclose(driver_positions(encoders,.8)[2],[.4,.4])
@@ -683,14 +683,14 @@ class NativeCampaignTests(unittest.TestCase):
     def test_agibot_interval_action_can_keep_driving_against_an_obstacle(self):
         import h5py
         from unittest.mock import patch
-        from r2s_batch.agibot_gripper import OPEN, CLOSED, compare_encoders, measured
+        from r2s_newton.workflows.agibot_gripper import OPEN, CLOSED, compare_encoders, measured
         with TemporaryDirectory() as folder:
             root=Path(folder)
             source={"videos":{"head":root/"head.mp4"}}
             with h5py.File(root/"aux_state.h5","w") as file:
                 file["state/effector/position"]=np.stack([OPEN,(OPEN+CLOSED)/2,(OPEN+CLOSED)/2])
                 file["action/effector/position"]=[[1.,0.],[1.,.5],[0.,1.]]
-            with patch("r2s_batch.agibot_gripper.initial_linkage",return_value={}):
+            with patch("r2s_newton.workflows.agibot_gripper.initial_linkage",return_value={}):
                 q,fit,_=measured(None,source,np.zeros((3,4)),.8)
             np.testing.assert_allclose(q[:,-2:],[[1.,1.],[0.,.8],[0.,.4]])
             self.assertEqual(fit["gripper_control_source"],"action/effector/position")
@@ -699,7 +699,7 @@ class NativeCampaignTests(unittest.TestCase):
             np.testing.assert_allclose(event["simulated"],[0.,.4])
 
     def test_agibot_triangulation_requires_consistent_forward_rays(self):
-        from r2s_batch.agibot_landmarks import triangulate
+        from r2s_newton.workflows.agibot_landmarks import triangulate
         dimensions = np.array([320, 240])
         intrinsic = np.array([[200, 0, 160], [0, 200, 120], [0, 0, 1]])
         cameras = {}
@@ -761,7 +761,7 @@ class NativeCampaignTests(unittest.TestCase):
             self.assertEqual(controller.qpos.tolist(), [model.joint(joints[i]).qposadr[0]])
 
     def test_astra_final_check_uses_the_executed_attempts_scene(self):
-        from r2s_batch.astra_rollout import final_replay_needed
+        from r2s_newton.workflows.astra_rollout import final_replay_needed
         with TemporaryDirectory() as tmp:
             root=Path(tmp)
             put(root/"delivery/manifest.json",dict(status="accepted"))
@@ -774,7 +774,7 @@ class NativeCampaignTests(unittest.TestCase):
             self.assertFalse(final_replay_needed(root))
 
     def test_egodex_contact_uses_tracked_hand_only_when_the_real_annotation_agrees(self):
-        from r2s_batch.egodex_landmarks import contact_landmarks
+        from r2s_newton.workflows.egodex_landmarks import contact_landmarks
         frame=np.eye(4)[None,:,:]
         hand=frame.copy()
         hand[0,:3,3]=[0.,0.,1.]
@@ -791,7 +791,7 @@ class NativeCampaignTests(unittest.TestCase):
             self.assertFalse(contact_landmarks(source,[row],fit))
 
     def test_source_pinch_distance_uses_the_corresponding_physics_sample(self):
-        from r2s_batch.egodex_landmarks import compare_to_native
+        from r2s_newton.workflows.egodex_landmarks import compare_to_native
         record=[dict(frame=1,body="lid",observed_pinch_stage_m=[0,0,.2])]
         asset=dict(parts=[dict(shape="ellipsoid",size=[.03,.03,.01],rotation_rad=[0.,0.,0.],offset_m=[0.,0.,0.])])
         poses=np.array([[[0,0,0,1,0,0,0]],[[0,0,.15,1,0,0,0]]],dtype=float)

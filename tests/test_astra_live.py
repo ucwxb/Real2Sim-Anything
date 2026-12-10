@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from r2s_batch import astra_live as live
+from r2s_newton.workflows import astra_live as live
 
 
 class LivePolicyTests(unittest.TestCase):

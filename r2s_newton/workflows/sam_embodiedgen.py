@@ -1,15 +1,10 @@
 """Produce offline, source-bound GLB candidates from reviewed frame boxes."""
 
 import argparse
-import hashlib
+from r2s_newton.contract import file_digest
 import json
 from pathlib import Path
 from time import monotonic
-
-
-def file_digest(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def segment(manifest, output, weights):

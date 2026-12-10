@@ -1,15 +1,10 @@
 """Bind an externally solved cloth recording to the original rigid scene and render clock."""
-import hashlib
+from r2s_newton.contract import file_digest as file_hash
 
 from .contract import read_json, solver_substeps
 
 
 CAPTURE_FILES = {"render_trajectory.npz", "scene-particle-trajectory.npz", "full-cloth-boundary.json"}
-
-
-def file_hash(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream,"sha256").hexdigest()
 
 
 def verify_external_capture(folder, manifest):

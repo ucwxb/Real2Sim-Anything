@@ -48,7 +48,7 @@ def prepare(job, *, required_kind=None, material_hints=None):
         def ask(bucket,prompt,images,**kw):
             return provider.request(root,bucket,info+"\n"+prompt,images,**kw)
         status("generating_assets")
-        plan,assets=generate_assets(root,ask,real,native=True,required_kind=required_kind,
+        plan,assets=generate_assets(root,ask,real,required_kind=required_kind,
                                     source=source,frames=frames,material_hints=material_hints)
         status("annotating_reference")
         cached(root/"source_checks.json",lambda err:ask("oracle",qualification.annotation_prompt(plan,source,frames,assets=assets)+"\n"+err,real),

@@ -10,7 +10,7 @@ import tomli_w
 
 from . import IMAGE
 from .contract import Blocked, digest, inventory, read_spec, write_json
-from .host import PACKAGE, USD_PYTHON, adapter_digest, local
+from .host import PACKAGE, USD_PYTHON, adapter_digest, copy_runtime, local
 
 
 CLIENT_GUIDE = """
@@ -102,7 +102,7 @@ def export_interactive(source, verifier, output, task_id, *, instruction, timeou
         if digest(inventory(sim / "delivery")) != program_digest:
             raise Blocked("Delivery changed during snapshot")
         for folder in (sim, tests):
-            shutil.copytree(PACKAGE, folder / "r2s_newton", ignore=shutil.ignore_patterns("__pycache__"))
+            copy_runtime(folder / "r2s_newton")
         trusted = tests / "verifier"
         trusted.mkdir()
         shutil.copyfile(verifier, trusted / "verify.py")

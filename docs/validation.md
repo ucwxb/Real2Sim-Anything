@@ -19,3 +19,11 @@ The public entry points were exercised on an RTX 4090 with a provisioned Isaac S
 The vision pipeline labels and tiles sampled frames from each view. Writing resized pixels and labels directly into the destination grid removes the second list of full-size tiles. On one recorded wrist video, eight comparisons covered normal, repeated, reversed, uneven-grid, empty and invalid frame selections. The previous and current implementations returned identical JPEG bytes or identical validation errors for those cases.
 
 NVIDIA Nanolize’s token counter at commit `3a1e7f5f28dba0543f3b73a80cf280a6477e3782` measured the extracted `sheet` function at **291 source tokens before and 257 after**. This measurement applies to the function’s source text. The request images stayed byte-identical in the evaluated cases. [Nanolize](https://nvlabs.github.io/nanolize/)
+
+## Unified Newton pipeline
+
+The host workflows now share the Newton package. Harbor export copies the runtime modules into the task and checks their fingerprint. The standalone MuJoCo replay and its verifier have been removed. Recorded-source adapters still use MuJoCo for forward kinematics.
+
+Using Nanolize’s pinned tokenizer, the Python source shipped in the API and implementation packages went from 307,915 to 304,366 tokens, including the worker-name compatibility shim. These counts compare the public packages with commit `1adf6b2` and exclude tests, documentation and robot assets. They measure source size. Model API billing is recorded per request.
+
+A fresh default-RTX ball-drop replay completed 160 Newton steps on an RTX 4090 and scored 1. The asset release passed its joint-tree, file-checksum, mesh and COLLADA texture checks after extraction.

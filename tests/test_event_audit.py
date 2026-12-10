@@ -6,7 +6,7 @@ from pathlib import Path
 os.environ.setdefault("MUJOCO_GL", "egl")
 import numpy as np
 
-from r2s_batch.qualification import audit
+from r2s_newton.workflows.qualification import audit
 
 
 class SourceEventAuditTests(unittest.TestCase):

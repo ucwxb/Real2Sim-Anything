@@ -241,11 +241,11 @@ def measure(path, mode, inputs):
 
 
 def run_probe(folder, mode):
-    package = Path(__file__).resolve().parents[1]/"r2s_newton"
+    script = Path(__file__).resolve().parents[1] / "particle_asset_probe.py"
     pins = "/isaac-sim/exts/isaacsim.pip.newton/pip_prebundle:/isaac-sim/extscache/omni.warp.core-1.13.0+lx64"
     with host.queued_gpu(folder,1800) as gpu:
         command = ["/diagnostic/particle_asset_probe.py",mode,"/output"]
-        mounts = [*host.bind(package,"/diagnostic"),*host.bind(folder,"/output",readonly=False),*host.cache_mounts("/cache/")]
+        mounts = [*host.bind(script,"/diagnostic/particle_asset_probe.py"),*host.bind(folder,"/output",readonly=False),*host.cache_mounts("/cache/")]
         status = host.run_container(host.image_id(),"/isaac-sim/python.sh",command,folder/"probe.log",1800,
                                     mounts=mounts,gpu=gpu,env={"PYTHONPATH":pins,"WARP_CACHE_PATH":"/cache/warp",
                                                                "PYTHONDONTWRITEBYTECODE":"1","HOME":"/tmp"})
@@ -254,7 +254,7 @@ def run_probe(folder, mode):
 
 
 def evaluate_probe(root, name, mode, source, arms):
-    backend = Path(__file__).parents[1]/"r2s_newton/particle_asset_probe.py"
+    backend = Path(__file__).parents[1]/"particle_asset_probe.py"
     key = digest({"kind":mode,"geometry":{arm:{k:v.tolist() for k,v in fields.items()} for arm,fields in arms.items()},
                   "source":source["trajectory_sha256"],"solver_driver_sha256":file_digest(backend)})[:16]
     folder = root/"particle-probes"/name/key

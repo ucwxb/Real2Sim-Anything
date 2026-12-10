@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
 
-from r2s_batch import api_routes, astra_recording, provider
+from r2s_newton.workflows import api_routes, astra_recording, provider
 
 
 class APIRouteTests(unittest.TestCase):

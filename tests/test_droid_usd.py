@@ -7,8 +7,8 @@ import numpy as np
 try:
     import mujoco as mj
     from pxr import Usd, UsdGeom, UsdPhysics
-    from r2s_batch.droid import ROBOT
-    from r2s_batch.droid_usd import body_path, write_robot
+    from r2s_newton.workflows.droid import ROBOT
+    from r2s_newton.workflows.droid_usd import body_path, write_robot
 except ImportError:
     mj = None
 
@@ -36,7 +36,7 @@ class DroidRobotTests(unittest.TestCase):
 
     def test_recorded_off_axis_intrinsics_survive_usd_projection(self):
         from pxr import Gf, Usd, UsdGeom
-        from r2s_batch.usd_scene import camera
+        from r2s_newton.workflows.usd_scene import camera
         stage=Usd.Stage.CreateInMemory()
         K=np.array([[137.,0.,165.],[0.,133.,86.],[0.,0.,1.]])
         camera(stage,"/Cam",K,320,180)
@@ -47,8 +47,8 @@ class DroidRobotTests(unittest.TestCase):
 
     @unittest.skipUnless(mj and ROBOT.is_file(), "Set R2S_DROID_MJCF for the calibrated Franka/Robotiq")
     def test_recorded_gripper_action_drives_the_interval_after_its_observation(self):
-        from r2s_batch import droid
-        from r2s_batch.droid_gripper import driver_from_width
+        from r2s_newton.workflows import droid
+        from r2s_newton.workflows.droid_gripper import driver_from_width
         observed = np.zeros((4,8))
         observed[:,-1] = [.2,.3,.4,.4]
         actions = np.array([.25,.8,.9,0.])
@@ -64,8 +64,8 @@ class DroidRobotTests(unittest.TestCase):
 
     @unittest.skipUnless(mj and ROBOT.is_file(), "Set R2S_DROID_MJCF for the calibrated Franka/Robotiq")
     def test_gripper_actuator_response_limits_speed_without_using_future_actions(self):
-        from r2s_batch.droid import targets
-        from r2s_batch.droid_gripper import actuator_closure, driver_from_width
+        from r2s_newton.workflows.droid import targets
+        from r2s_newton.workflows.droid_gripper import actuator_closure, driver_from_width
         actions=np.array([0.,1.,1.,0.,0.,0.])
         observed=np.zeros((len(actions),8))
         response=dict(delay_frames=1,gain_per_frame=.8,closing_rate_per_s=1.,opening_rate_per_s=2.)
@@ -80,7 +80,7 @@ class DroidRobotTests(unittest.TestCase):
 
     @unittest.skipUnless(mj and ROBOT.is_file(), "Set R2S_DROID_MJCF for the calibrated Franka/Robotiq")
     def test_inverse_width_respects_the_mesh_limits_and_hardware_opening(self):
-        from r2s_batch.droid_gripper import driver_from_width, width_curve
+        from r2s_newton.workflows.droid_gripper import driver_from_width, width_curve
         closure=np.array([0.,.5,.88,1.])
         q,fit=driver_from_width(closure,1.)
         angles,widths=width_curve()

@@ -13,12 +13,9 @@ import trimesh
 from pxr import Usd, UsdGeom, UsdShade
 from scipy.spatial.transform import Rotation
 
+from r2s_newton.contract import read_json as read
 from . import gallery
 from .native_batch import catalog, droid, INPUTS, REAL, load
-
-
-def read(path):
-    return json.loads(path.read_text())
 
 
 def check_evidence(tests, expected_events, frozen, physical_assets=()):

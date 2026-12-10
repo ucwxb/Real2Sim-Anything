@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from r2s_batch import provider
-from r2s_batch.visual_review import review_rendered
+from r2s_newton.workflows import provider
+from r2s_newton.workflows.visual_review import review_rendered
 
 
 class OpticalMaterialTests(unittest.TestCase):
@@ -24,7 +24,7 @@ class OpticalMaterialTests(unittest.TestCase):
                          "surface_evidence": [{"view": "side", "frame": 4, "wall_cue": "grid diffuses"}]}
 
     def review(self, assets):
-        with patch("r2s_batch.sources.sheet", return_value="image"), \
+        with patch("r2s_newton.workflows.sources.sheet", return_value="image"), \
                 patch.object(provider, "request", return_value={"assets": assets}) as request:
             changed = review_rendered(self.root, self.candidate, self.source, self.root, 1)
         return changed, request.call_count

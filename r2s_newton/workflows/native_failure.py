@@ -221,7 +221,7 @@ def repair(folder, root, source, plan, assets, adjustment, number, reason):
                     images[f"rendered ego {key} frame {frame}"]=sheet(output/"ego.mp4",paired)
     before = digest([assets, merge_adjustment(adjustment, {})])
     def validate(result):
-        check_review(result, plan["events"], assets, source["family"], native=True)
+        check_review(result, plan["events"], assets, source["family"])
         replacements = {a["id"]: a for a in result["replacements"]}
         if any(e["verdict"]=="match" for e in result["events"]):
             raise ValueError("Incomplete Newton replay cannot establish a visual match")

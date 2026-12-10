@@ -1,4 +1,5 @@
 """Run the complete Real2Sim pipeline in a detached tmux worker with resumable stage receipts."""
+from r2s_newton.contract import read_json as read
 import argparse
 from datetime import datetime, timezone
 import fcntl
@@ -21,10 +22,6 @@ RETRY_DELAYS = (15, 30, 60)
 
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
-
-
-def read(path):
-    return json.loads(path.read_text())
 
 
 def save(path, value):
@@ -65,7 +62,7 @@ def asset_campaign_plan(config, out, site, workers, rounds, campaign_root=None):
     if not names or len(set(names)) != len(names) or any(not re.fullmatch(r"droid_[a-z0-9_]+", name) for name in names):
         raise ValueError("Select unique DROID scenes from the asset campaign configuration")
     root = campaign_root.resolve() if campaign_root is not None else out
-    args = ["{python}", "-m", "r2s_batch.asset_campaign", "--config", str(out / "background-asset-config.json"),
+    args = ["{python}", "-m", "r2s_newton.workflows.asset_campaign", "--config", str(out / "background-asset-config.json"),
             "--out", str(root), "--workers", str(workers), "--rounds", str(rounds)]
     if site is not None:
         args.extend(("--site", str(site.resolve())))
@@ -83,7 +80,7 @@ def particle_campaign_plan(config, out, site, workers, rounds, first_round, vari
     if not 1 <= first_round < rounds:
         raise ValueError("Reserve at least one full replay slot for independent verification")
     root = campaign_root.resolve() if campaign_root is not None else out
-    args = ["{python}", "-m", "r2s_batch.particle_scene_run", "--config", str(out / "background-particle-config.json"),
+    args = ["{python}", "-m", "r2s_newton.workflows.particle_scene_run", "--config", str(out / "background-particle-config.json"),
             "--out", str(root), "--refine", "--variant", variant, "--workers", str(workers),
             "--round", str(first_round), "--rounds", str(rounds)]
     if site is not None:
@@ -200,7 +197,7 @@ def start(out, plan_path=None, *, asset_config=None, particle_config=None, site=
         attached = subprocess.run([*tmux, "has-session", "-t", "=worker"], capture_output=True)
         if attached.returncode == 0:
             return server(out)
-        command = shlex.join([sys.executable, "-m", "r2s_batch.background", "run", "--out", str(out)])
+        command = shlex.join([sys.executable, "-m", "r2s_newton.workflows.background", "run", "--out", str(out)])
         state = out / STATUS
         prior = read(state) if state.is_file() else {}
         save(state, {"status": "queued", "stage": prior.get("stage", plan["stages"][0]["name"]), "updated_at": now()})

@@ -6,12 +6,12 @@ import numpy as np
 from pxr import Usd, UsdGeom, UsdPhysics
 from scipy.spatial.transform import Rotation
 
-from r2s_batch.native_review import hinge_repair_evidence
-from r2s_batch.particle_asset_repair import cloth_geometry_revisions, propose_revision, radial_resize, revision
-from r2s_batch.physics_candidates import diagnostic_score, hinge_review, stage_particle_assets
-from r2s_batch.physics_modeling import validate_asset, validate_observations
-from r2s_batch.scene_particle_setup import configure
-from r2s_batch.usd_assets import asset_bounds, set_hinge_world_frame, set_pose, write_asset
+from r2s_newton.workflows.native_review import hinge_repair_evidence
+from r2s_newton.workflows.particle_asset_repair import cloth_geometry_revisions, propose_revision, radial_resize, revision
+from r2s_newton.workflows.physics_candidates import diagnostic_score, hinge_review, stage_particle_assets
+from r2s_newton.workflows.physics_modeling import validate_asset, validate_observations
+from r2s_newton.workflows.scene_particle_setup import configure
+from r2s_newton.workflows.usd_assets import asset_bounds, set_hinge_world_frame, set_pose, write_asset
 from r2s_newton.contract import digest, read_json, write_json
 
 
@@ -123,7 +123,7 @@ class PhysicsModelingTest(TestCase):
         self.assertGreater(bounds[1][0]-bounds[0][0],original[1][0]-original[0][0])
 
     def test_full_trace_release_rejects_drop_before_source_window(self):
-        from r2s_batch.native_review import release_evidence
+        from r2s_newton.workflows.native_review import release_evidence
 
         row = dict(body="lid", release=dict(hand="right", search_from_frame=0, window=[6, 7]))
         roles = dict(objects={"lid": "/Lid"}, fingers={"right": ["/Finger"]})

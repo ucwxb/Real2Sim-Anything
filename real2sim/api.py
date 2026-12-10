@@ -31,7 +31,7 @@ class Pipeline:
     def rollout(self, task, *, gpu=0, max_turns=10, api_config=None, oracle=False):
         """Execute an interactive Harbor task and return its independent evaluation record."""
         from argparse import Namespace
-        from r2s_batch.astra_live import collect
+        from r2s_newton.workflows.astra_live import collect
         if gpu < 0 or max_turns < 1:
             raise ValueError("Use a nonnegative GPU index and a positive turn budget")
         out = self.directory / "episode"
@@ -58,7 +58,7 @@ class Pipeline:
         env = dict(os.environ, R2S_RENDERER=self.renderer)
         if self.spatialrt_dir:
             env["R2S_SPATIALRT_DIR"] = str(self.spatialrt_dir)
-        subprocess.run([sys.executable, "-m", "r2s_batch.asset_campaign", "--config", str(config),
+        subprocess.run([sys.executable, "-m", "r2s_newton.workflows.asset_campaign", "--config", str(config),
                         "--out", str(self.directory), "--rounds", str(rounds), "--workers", str(workers)], check=True, env=env)
         return {row["scene"]: read_json(self.directory / "embodiedgen" / row["scene"] / "asset-comparison.json")
                 for row in read_json(config)["scenes"]}

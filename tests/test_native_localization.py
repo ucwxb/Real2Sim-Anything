@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from r2s_batch.native_localization import check
+from r2s_newton.workflows.native_localization import check
 
 
 class SingleFrameTest(unittest.TestCase):
@@ -26,10 +26,10 @@ class SingleFrameTest(unittest.TestCase):
                     ("identified", [.5,.66], [.5,.66]), ("wrong", [.75,.2], None)]:
                 folder = root/name
                 folder.mkdir()
-                with patch("r2s_batch.native_localization.triangles", return_value=(0,0,0)), \
-                        patch("r2s_batch.native_localization.visible_pixels", return_value=visible), \
-                        patch("r2s_batch.native_localization.cv2.VideoCapture") as camera, \
-                        patch("r2s_batch.native_localization.provider.request", return_value={
+                with patch("r2s_newton.workflows.native_localization.triangles", return_value=(0,0,0)), \
+                        patch("r2s_newton.workflows.native_localization.visible_pixels", return_value=visible), \
+                        patch("r2s_newton.workflows.native_localization.cv2.VideoCapture") as camera, \
+                        patch("r2s_newton.workflows.native_localization.provider.request", return_value={
                             "center":observed, "pinch":observed}) as request:
                     camera.return_value.read.return_value = True, np.zeros((80,100,3), dtype=np.uint8)
                     reviewed, issues = check(folder, root, question, measurements, source, root, 1)

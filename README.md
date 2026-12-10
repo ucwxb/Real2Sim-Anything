@@ -1,18 +1,29 @@
-[![Real2Sim-Anything project cover](docs/images/project.jpg)](https://ucwxb.github.io/Real2Sim-Anything/)
+<div align="center">
 
-# Real2Sim-Anything
+<img src="docs/images/logo.png" width="134" alt="Real2Sim-Anything emblem">
+<h1>Real2Sim-Anything</h1>
+<p><strong>From manipulation video to a robot task you can run and score.</strong></p>
+<p><a href="https://ucwxb.github.io/Real2Sim-Anything/">Project &amp; replays</a> &nbsp;·&nbsp; <a href="#quickstart">Quickstart</a> &nbsp;·&nbsp; <a href="docs/usage.md">Python API</a> &nbsp;·&nbsp; <a href="robots/">Robot catalog</a> &nbsp;·&nbsp; <a href="https://github.com/ucwxb/Real2Sim-Anything/releases/tag/robot-assets-v1">Asset release</a></p>
 
-Recover editable OpenUSD assets from video, refine a scene through a vision API, and export a Harbor task that a policy can operate in Newton. The Python and command-line interfaces use the same implementation.
+</div>
 
-**[Interactive project and replays](https://ucwxb.github.io/Real2Sim-Anything/)** · **[API examples](#three-workflows)** · **[Physics tuning skill](.agents/skills/real2sim-physics-modeling/SKILL.md)**
+![Illustrated pipeline from source views through asset and physics refinement to an executed policy trajectory](docs/images/method.jpg)
 
-![Source-to-rollout pipeline showing asset reconstruction, measured refinement and interactive policy evaluation](docs/images/pipeline.png)
+## How it works
+
+1. **Reconstruct assets.** Supply named camera views and an instruction. Recover editable OpenUSD geometry, appearance and physical properties. Material review guides cloth and fluid authoring.
+2. **Refine against the recording.** Replay the interaction in Newton. A vision API compares aligned camera frames, proposes a bounded edit and checks the next replay alongside the task verifier. The renderer defaults to RTX. SpatialRT is optional.
+3. **Export and roll out.** Package the scene, action interface and verifier as a Harbor 1.4 task. Replay recorded Oracle actions or let your model act on observations. Each rollout saves measured trajectories, videos and a score.
+
+## Replay gallery
+
+[![Three views of the same pepper-transfer trajectory with RTX above and SpatialRT below](docs/media/pepper.jpg)](https://ucwxb.github.io/Real2Sim-Anything/#replays)
+
+Open the [replay explorer](https://ucwxb.github.io/Real2Sim-Anything/#replays) to switch between five tasks. The pepper and pen Oracle replays passed. The towel and bottle Oracle replays scored zero. The microwave clip documents an unverified repair. A separate [model-driven pepper transfer](https://ucwxb.github.io/Real2Sim-Anything/#policy) passed all five task checks and includes a synchronized seven-joint trace.
 
 ## Quickstart
 
-The ball drop includes a complete USD scene, camera and task verifier. The actuated slider adds a controlled joint and reference actions. Both examples are self-contained.
-
-Use Python 3.12 on Linux. GPU replay needs Docker with the NVIDIA Container Toolkit, an RTX GPU with at least 16 GiB free, and the host commands `nvidia-smi`, `ffmpeg` and `ffprobe`. The simulation image builds on the official Isaac Sim 6.0.1 image and uses its Newton runtime. Review NVIDIA's image license when obtaining the base image.
+The ball drop includes a USD scene, camera and independent verifier. Use Linux, Python 3.12, Docker with the NVIDIA Container Toolkit, an RTX GPU with at least 16 GiB free, and host installations of `nvidia-smi`, `ffmpeg` and `ffprobe`.
 
 ```bash
 git clone https://github.com/ucwxb/Real2Sim-Anything.git
@@ -24,97 +35,22 @@ docker build -f containers/newton.Dockerfile -t real2sim-newton:6.0.1 containers
 real2sim run examples/ball_drop --verifier examples/ball_drop/verify.py --out runs/drop
 ```
 
-Open `runs/drop/replay/external.mp4` for the replay and `runs/drop/grade/eval_record.json` for contact, timing, video and task checks. The measured trajectory is in `runs/drop/replay/robot_trajectory.npz`. Use a fresh output directory for a new replay or rollout. Run from the workspace containing your inputs and outputs, or point `R2S_NEWTON_WORK_DIR` at their common root.
+Watch `runs/drop/replay/external.mp4` and inspect `runs/drop/grade/eval_record.json`. The [API guide](docs/usage.md) walks through configuring a vision endpoint, reconstructing assets, refining a scene and running an interactive policy.
 
-## Rendering
+## Code layout
 
-RTX is the default. Use `Pipeline("runs/scene", renderer="spatialrt", spatialrt_dir="SpatialRT")` or pass `--renderer spatialrt --spatialrt-dir SpatialRT` to select SpatialRT for reconstruction and refinement. The same option selects the live observation backend for a policy rollout. See [renderer setup, baking and output behavior](docs/spatialrt.md).
+Use [`real2sim.Pipeline`](real2sim/api.py) from Python or the `real2sim` CLI. [Newton](r2s_newton/) compiles USD, steps physics, renders observations and grades rollouts. Its [workflows](r2s_newton/workflows/) package handles asset generation, model calls and repair campaigns on the host. Exported Harbor tasks include the Newton runtime and their verifier. Recorded robot descriptions use MuJoCo for kinematics during preparation. Newton runs the scene replay and policy simulation.
 
-## Connect a vision API
+## Resources
 
-Copy [the example provider profile](examples/api.toml), set the model to a vision model available on your endpoint, and set the named key in your environment. Point `R2S_API_CONFIG` at the edited file. The three roles may use different models. Adapters support Responses, Chat Completions and Messages endpoints.
-
-```bash
-export R2S_API_CONFIG="$PWD/my-api.toml"
-```
-
-Alternatively, select a Responses-compatible endpoint with `R2S_BASE_URL`, `R2S_API_KEY` and `R2S_MODEL`. A configured custom Responses proxy can also be selected with `R2S_CODEX_CONFIG` and `R2S_MODEL`. Keep provider credentials and run directories private. API usage receipts distinguish measured input, cached input and output when reported by the provider.
-
-## Three workflows
-
-### 1. Recover scene assets
-
-Supply synchronized, named camera videos and an instruction. The visual model inventories the scene and authors metric asset specifications. Material review precedes deformable and fluid authoring. Each result has an editable USD layer, with geometry and physics represented separately from optional visual meshes.
-
-```python
-from real2sim import Pipeline
-
-assets = Pipeline("runs/assets").assets(
-    {"external": "runs/drop/replay/external.mp4"},
-    instruction="Recover the sphere and its support surface."
-)
-for name, layer in assets.items():
-    print(name, layer)
-```
-
-The included ball video is generated by the quickstart. Replace it with real footage to reconstruct another scene. Recovering metric scale from a single view is ambiguous. For a full robot task, supply measured dimensions, camera calibration, recorded actions and a task verifier. The optional [SAM and EmbodiedGen adapter](r2s_batch/asset_workflow.py) accepts operator-installed model runtimes and weights. It crops, generates, reviews and binds visual meshes while preserving the physics representation.
-
-### 2. Refine a scene with a model API
-
-Point a refinement specification at a delivery, its verifier and synchronized source videos. List editable USD properties and physical bounds. Each round compiles and simulates the scene, sends aligned real and replay frames to the configured judge, and records its evidence alongside the independent verifier result. A failed comparison can change one declared property for the following round. A match requires agreement from both checks.
-
-```python
-from real2sim import Pipeline
-
-report = Pipeline("runs/tuning").refine("examples/ball_drop/refine.json", rounds=3)
-print(report["accepted"], report["delivery"])
-```
-
-The [example specification](examples/ball_drop/refine.json) uses the quickstart capture as a known-match control. To fit your own scene, replace the reference, select the same named cameras in the delivery and specify bounds for the properties under test. A round budget counts the baseline. The result and evaluated scene versions are under `runs/tuning/refinement/`. For DROID recorded-action reconstruction with the specialized cloth, fluid and hinge repair loops, see the [campaign guide](docs/campaign.md).
-
-### 3. Export a Harbor task and collect policy trajectories
-
-Use the actuated example to build a Harbor 1.4 task with a simulator, isolated verifier, instruction and reference actions. The configured rollout API receives observations and chooses bounded joint targets. The verifier scores the trajectory executed by Newton.
-
-```python
-from real2sim import Pipeline
-
-task = Pipeline("runs/package").export(
-    "examples/slider", "examples/slider/verify.py",
-    task_id="examples/slider", interactive=True
-)
-score = Pipeline("runs/policy").rollout(task, gpu=0, max_turns=6)
-print(score["status"], score["reward"])
-```
-
-Run the same task with `oracle=True` in a fresh output directory to evaluate the recorded actions. Use `interactive=False` for replay-only packaging. Deliveries with additional grading data can pass `verifier_inputs=[...]` for interactive export.
-
-| Artifact | Location in the rollout directory |
+| Resource | What you get |
 | --- | --- |
-| Issued targets and control intervals | `episode/decisions.json` and `episode/action-*.json` |
-| Measured trajectory and camera videos | `episode/rollout/evidence/` |
-| Task result and per-check evidence | `episode/verifier/eval_record.json` |
-| Per-call model usage for the policy | `episode/astra_trajectory/index.jsonl` |
+| [Robot catalog](robots/) | URDF entry points grouped by robot type, release coverage and upstream notices |
+| [Rendering guide](docs/spatialrt.md) | RTX and SpatialRT setup, baking and camera output |
+| [Recorded-action campaigns](docs/campaign.md) | Source-aligned reconstruction and repair for contact, cloth, hinges and fluids |
+| [Workflow skill](.agents/skills/real2sim-workflow/SKILL.md) and [physics skill](.agents/skills/real2sim-physics-modeling/SKILL.md) | Reusable instructions for running and diagnosing scenes |
+| [Validation notes](docs/validation.md) | Independent checks, observed scores and performance measurements |
 
-All three workflows are also available through `real2sim assets`, `real2sim refine`, `real2sim export` and `real2sim rollout`. Run a subcommand with `--help` for its arguments.
+## License
 
-## Results
-
-The project page pairs RTX and SpatialRT renders of the same trajectory in two external views and one wrist view. It also pairs a model-driven pepper transfer with its measured seven-joint trace. The replay library distinguishes passing Oracle runs, unsuccessful Oracle runs and repair evidence.
-
-| Task | Displayed replay | Qualification |
-| --- | --- | --- |
-| Pepper transfer | Recorded Oracle and a separate model-driven rollout | Both passed |
-| Pen retrieval | Recorded Oracle | Passed |
-| Microwave door | Repair round 11 | Unverified |
-| Towel fold | Recorded Oracle | Scored 0 |
-| Bottle pour | Recorded Oracle | Scored 0 |
-
-## Development
-
-- [Workflow skill](.agents/skills/real2sim-workflow/SKILL.md) covers the public API and artifact checks. [Physics modeling skill](.agents/skills/real2sim-physics-modeling/SKILL.md) covers source alignment, contact, textiles and liquid transfer.
-- [Validation notes](docs/validation.md) describe observed replay results and a behavior-preserving contact-sheet optimization measured with NVIDIA Nanolize.
-- Run `python -m unittest discover -s tests` with the reconstruction extras installed. Optional robot models and renderers enable additional integration checks.
-- Serve the project page locally with `python -m http.server --directory docs`.
-
-The code is released under the [Apache License 2.0](LICENSE). The optional SpatialRT integration preserves its [upstream license](third_party/spatialrt/LICENSE). External models, datasets and simulator images retain their respective terms.
+The project code uses [Apache 2.0](LICENSE). Robot models carry their upstream notices in the asset release. The optional renderer retains its [SpatialRT license](third_party/spatialrt/LICENSE). Datasets and simulator images retain their respective terms.

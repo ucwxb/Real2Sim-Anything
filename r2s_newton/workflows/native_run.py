@@ -11,6 +11,7 @@ import time
 import mujoco as mj
 import numpy as np
 
+from r2s_newton.contract import read_json as read
 from r2s_newton import host
 from r2s_newton.contract import Blocked, digest, inventory
 from . import dual_franka, egodex_landmarks, native_execution, provider
@@ -20,10 +21,6 @@ from .native_review import assess
 from . import native_failure
 from .physics_modeling import REPAIR_GUIDANCE
 from .usd_scene import assemble
-
-
-def read(path):
-    return json.loads(path.read_text())
 
 
 def solver_contacts(root, fingerprint):
@@ -475,7 +472,7 @@ def run_scene(batch, scene, *, resume_queued=False, resume_blocked=False, rounds
                     images={k:sheet(v,frames) for k,v in source["videos"].items()}
                     images.update({"Newton "+k:sheet(result/(k+".mp4"),frames) for k in source["videos"]})
                     def valid(r):
-                        check_review(r,plan["events"],assets,source["family"],native=True)
+                        check_review(r,plan["events"],assets,source["family"])
                         revised=assets|{a["id"]:a for a in r["replacements"]}
                         if digest([revised,native_failure.merge_adjustment(adjustment,r.get("oracle_adjustment",{}))])==previous:
                             raise ValueError("A changed, source-supported candidate is required")

@@ -10,16 +10,13 @@ import time
 import numpy as np
 from pxr import Usd, UsdPhysics
 
+from r2s_newton.contract import read_json as read
 from r2s_newton import host
 from r2s_newton.contract import digest, inventory
 from . import astra_recording, native_execution, native_failure, provider
 from .native_batch import INPUTS, REAL, catalog, droid, load
 from .native_review import assess
 from .sources import sheet
-
-
-def read(path):
-    return json.loads(path.read_text())
 
 
 def joint_limits(solution, spec):

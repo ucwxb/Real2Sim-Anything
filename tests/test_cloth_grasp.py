@@ -3,12 +3,12 @@ from unittest import TestCase
 import cv2
 import numpy as np
 
-from r2s_batch.cloth_reconstruction import (apply_local_relief, cloth_mesh, fit_sparse_rest_relief,
+from r2s_newton.workflows.cloth_reconstruction import (apply_local_relief, cloth_mesh, fit_sparse_rest_relief,
                                            hem_particle_radii, in_support, project, refine_contact_hem,
                                            source_camera)
-from r2s_batch.cloth_validation import asset_policies,overlapping_parts
-from r2s_batch.scene_particle_setup import cloth_contact_boxes
-from r2s_batch.particle_scene_results import (
+from r2s_newton.workflows.cloth_validation import asset_policies,overlapping_parts
+from r2s_newton.workflows.scene_particle_setup import cloth_contact_boxes
+from r2s_newton.workflows.particle_scene_results import (
     first_grasp_target_result, first_pinch_deformation, first_pinch_support, lifted_cloth_area_fraction,
     pinch_neighborhood_strain, source_cloth_grasp_window, staged_cloth_checks, cloth_visual_clearance, cloth_result,
 )
@@ -19,7 +19,7 @@ from r2s_newton.cloth_grasp import (ClothPatch, SupportClearance, clipped_area_f
 class ClothGraspTest(TestCase):
     def test_jaw_response_fit_excludes_duplicate_holdout_and_scores_recorded_gap(self):
         from unittest.mock import patch
-        from r2s_batch.droid_gripper import actuator_closure,heldout_gripper_response
+        from r2s_newton.workflows.droid_gripper import actuator_closure,heldout_gripper_response
         from pathlib import Path
         from tempfile import TemporaryDirectory
         action=np.tile(np.r_[np.zeros(7),np.ones(12),np.zeros(12)],2)
@@ -29,7 +29,7 @@ class ClothGraspTest(TestCase):
             sha="target" if name in ("droid_holdout","droid_copy") else name
             return {"frames":len(action),"fps":15,"gripper_action":action,
                     "motion":{"targets":obs[:,None]},"trajectory_sha256":sha}
-        with TemporaryDirectory() as tmp,patch("r2s_batch.droid.load",side_effect=load):
+        with TemporaryDirectory() as tmp,patch("r2s_newton.workflows.droid.load",side_effect=load):
             inputs=Path(tmp)
             for name in ("droid_holdout","droid_copy","droid_one","droid_two"):
                 folder=inputs/name
@@ -41,7 +41,7 @@ class ClothGraspTest(TestCase):
         self.assertLess(fit["calibrated_gap_mae_m"],fit["uncalibrated_gap_mae_m"]*.1)
 
     def test_refined_hem_preserves_both_folded_surfaces_and_remaps_boundary(self):
-        from r2s_batch.cloth_reconstruction import refine_layered_hem
+        from r2s_newton.workflows.cloth_reconstruction import refine_layered_hem
         rest=np.array([[x,y,0.] for x in [0.,.02,.04] for y in [0.,.02]])
         initial=rest.copy()
         initial[4:,0]=.002

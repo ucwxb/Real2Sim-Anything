@@ -484,7 +484,7 @@ def assess(folder, output, root, source, plan, assets, round_index, *, usage_roo
         return native_failure.candidate_edits(result,source["family"],root,round_index) if not action_review else result
     comparison = folder/"comparison.json"
     review_path = provider.review_cache_path(folder/f"comparison-{digest([instruction, physics['compiled_key']])[:16]}.json")
-    review=cached(review_path,propose,lambda v:check_review(v,plan["events"],assets,source["family"],native=True))
+    review=cached(review_path,propose,lambda v:check_review(v,plan["events"],assets,source["family"]))
     if review_path != comparison:
         provider.save(comparison,review)
     passed=not issues and not any(r["issues"] for r in numerical) and all(e["verdict"]=="match" for e in review["events"])

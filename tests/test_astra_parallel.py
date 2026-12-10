@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from r2s_batch.astra_parallel import run
+from r2s_newton.workflows.astra_parallel import run
 
 
 class ParallelBatchTests(unittest.TestCase):
@@ -31,7 +31,7 @@ class ParallelBatchTests(unittest.TestCase):
                 (verifier / "eval_record.json").write_text('{"status":"PASS"}')
                 return "PASS"
 
-            with patch("r2s_batch.astra_parallel.collect", side_effect=collect) as submit:
+            with patch("r2s_newton.workflows.astra_parallel.collect", side_effect=collect) as submit:
                 self.assertEqual(run(opts), 1)
                 self.assertEqual(submit.call_count, 3)
                 opts.resume = True

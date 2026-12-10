@@ -10,7 +10,7 @@ import tomli_w
 
 from . import IMAGE
 from .contract import Blocked, checked_compiled, digest, inventory, read_spec, write_json
-from .host import PACKAGE, USD_PYTHON, adapter_digest, image_id, local
+from .host import USD_PYTHON, adapter_digest, copy_runtime, image_id, local
 
 
 TEST = '''#!/bin/bash
@@ -149,7 +149,7 @@ def _export_task(source, verifier, output, task_id, spec, metadata, *, replay_ti
             "RUN chmod +x /tests/*.sh && chmod -R a-w /opt/frozen /opt/r2s-code /tests "
             "&& chmod 500 /tests/verifier\n"
             "ENTRYPOINT []\nCMD [\"/bin/bash\", \"/tests/test.sh\"]\n", encoding="utf-8", newline="\n")
-        shutil.copytree(PACKAGE, tests / "r2s_newton", ignore=shutil.ignore_patterns("__pycache__"))
+        copy_runtime(tests / "r2s_newton")
         shutil.copytree(source, tests / scene_dir, symlinks=True)
         if compile_command is None:
             if checked_compiled(tests / scene_dir)["key"] != metadata["compiled_key"]:

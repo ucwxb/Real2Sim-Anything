@@ -45,6 +45,11 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, allow_nan=False).encode()).hexdigest()
 
 
+def file_digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
 def inventory(root, *, omit=()):
     files = {}
     for path in sorted(root.rglob("*")):
@@ -52,8 +57,7 @@ def inventory(root, *, omit=()):
         if path.is_symlink() or not (path.is_file() or path.is_dir()):
             raise Blocked(f"Non-regular asset {name}")
         if path.is_file() and name not in omit:
-            with path.open("rb") as stream:
-                files[name] = hashlib.file_digest(stream, "sha256").hexdigest()
+            files[name] = file_digest(path)
     return files
 
 

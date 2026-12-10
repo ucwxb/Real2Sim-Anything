@@ -1,6 +1,6 @@
 """Expose a verified raw DROID release episode to the existing batch readers."""
 import argparse
-import hashlib
+from r2s_newton.contract import file_digest as sha
 import json
 import shutil
 import subprocess
@@ -13,11 +13,6 @@ import numpy as np
 from . import provider
 from .droid import VIEWS
 from .pipeline import read
-
-
-def sha(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream,"sha256").hexdigest()
 
 
 def prepare(raw, root, instruction, provenance):

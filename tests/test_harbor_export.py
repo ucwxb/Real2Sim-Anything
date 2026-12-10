@@ -42,6 +42,8 @@ class HarborExportTests(unittest.TestCase):
         self.assertEqual(config["verifier"]["environment_mode"], "separate")
         self.assertEqual(config["verifier"]["environment"]["gpus"], 1)
         tests = out / "tests"
+        self.assertFalse((tests / "r2s_newton/workflows").exists())
+        self.assertEqual(digest(inventory(tests / "r2s_newton")), config["metadata"]["adapter_hash"])
         self.assertEqual(inventory(tests / "delivery"), inventory(EXAMPLE / "solution"))
         self.assertIn("@ground.usda@", (tests / "delivery/scene.usda").read_text())
         self.assertEqual((tests / "verifier/verify.py").read_bytes(), (EXAMPLE / "verify.py").read_bytes())

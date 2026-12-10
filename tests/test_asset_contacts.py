@@ -5,12 +5,12 @@ from pathlib import Path
 import numpy as np
 
 from r2s_newton.asset_contacts import AssetContacts
-from r2s_batch.native_support import event_evidence, event_supports
+from r2s_newton.workflows.native_support import event_evidence, event_supports
 
 
 class AssetContactTests(unittest.TestCase):
     def test_contact_surface_proximity_uses_authored_dimensions_and_orientation(self):
-        from r2s_batch.particle_scene_results import primitive_surface_distance
+        from r2s_newton.workflows.particle_scene_results import primitive_surface_distance
         part=dict(shape="capsule",offset_m=[1.,0.,0.],rotation_rad=[0.,np.pi/2,0.],size=[.002,.02])
         d=primitive_surface_distance(np.array([[1.02,0.,0.],[1.,.005,0.],[1.024,0.,0.]]),part)
         np.testing.assert_allclose(d,[-.002,.003,.002],atol=1.e-10)
@@ -19,14 +19,14 @@ class AssetContactTests(unittest.TestCase):
                                    [.001,-.02])
 
     def test_pad_clearance_excludes_vertices_outside_the_support(self):
-        from r2s_batch.droid_gripper import pad_support_clearance
+        from r2s_newton.workflows.droid_gripper import pad_support_clearance
         bounds=[[0.,0.,-.2],[1.,1.,0.]]
         vertices=np.array([[.5,.5,-.018],[1.3,.5,-.5]])
         self.assertAlmostEqual(pad_support_clearance(vertices,bounds),-.018)
         self.assertIsNone(pad_support_clearance(vertices[1:],bounds))
 
     def test_regular_lip_repair_preserves_every_center_and_rejects_incomplete_ring(self):
-        from r2s_batch.particle_asset_repair import align_segmented_lip
+        from r2s_newton.workflows.particle_asset_repair import align_segmented_lip
         from scipy.spatial.transform import Rotation
         parts=[dict(shape="capsule",size=[.001,.01],offset_m=[.05*np.cos(a),.05*np.sin(a),.05],
                     rotation_rad=[np.pi/2,0.,0.]) for a in np.arange(16)*np.pi/8]
@@ -42,7 +42,7 @@ class AssetContactTests(unittest.TestCase):
         self.assertIsNone(align_segmented_lip(cup))
 
     def test_conical_wall_panels_meet_each_lip_sector_and_preserve_decorations(self):
-        from r2s_batch.particle_asset_repair import register_vessel_walls
+        from r2s_newton.workflows.particle_asset_repair import register_vessel_walls
         from scipy.spatial.transform import Rotation
         directions=np.c_[np.cos(np.arange(16)*np.pi/8),np.sin(np.arange(16)*np.pi/8),np.zeros(16)]
         floor=dict(shape="cylinder",size=[.035,.001],offset_m=[0.,0.,-.05],rotation_rad=[0.,0.,0.])
@@ -62,7 +62,7 @@ class AssetContactTests(unittest.TestCase):
         self.assertIsNone(register_vessel_walls(updated))
 
     def test_receiver_plane_counts_first_crossing_after_exit_and_interpolates(self):
-        from r2s_batch.particle_scene_results import receiver_plane_crossings
+        from r2s_newton.workflows.particle_scene_results import receiver_plane_crossings
         trace=np.array([[[0.,0.,1.],[.2,0.,1.],[0.,0.,1.]],
                         [[.1,0.,-1.],[.2,0.,-1.],[0.,0.,-1.]]])
         source=np.zeros((2,3),dtype=bool)
@@ -72,7 +72,7 @@ class AssetContactTests(unittest.TestCase):
         self.assertAlmostEqual(result["median_radial_distance_m"],.125)
 
     def test_static_rim_volume_and_persistent_particle_collapse(self):
-        from r2s_batch.particle_scene_results import static_lip_capacity, liquid_particle_spacing
+        from r2s_newton.workflows.particle_scene_results import static_lip_capacity, liquid_particle_spacing
         v={"z_m":[0.,.1],"r_m":[.04,.04]}
         capacity=static_lip_capacity(v,[0.,45.,90.,135.])
         self.assertAlmostEqual(capacity[0],np.pi*.04**2*.1*1.e6)
@@ -84,7 +84,7 @@ class AssetContactTests(unittest.TestCase):
         self.assertTrue(liquid_particle_spacing(points,.003,[0,0,1])["passed"])
 
     def test_seated_rim_scores_heldout_pose_and_keeps_view_errors_separate(self):
-        from r2s_batch.particle_scene_results import seated_rim_reprojection
+        from r2s_newton.workflows.particle_scene_results import seated_rim_reprojection
         vessel={"r_m":[.1,.1],"z_m":[0.,.1],"local_floor_m":-.1}
         poses=np.array([[0.,0.,2.,0.,0.,0.,1.],[.04,0.,2.,0.,0.,0.,1.]])
         cameras={v:(np.diag([100.,100.,1.]),np.eye(4)) for v in ("exterior_1_left","exterior_2_left")}
@@ -129,7 +129,7 @@ class AssetContactTests(unittest.TestCase):
         self.assertEqual(later["nearest_nonpositive_solver_gap_dt_s"], -.1)
 
     def test_moving_hinge_contacts_keep_robot_and_base_separate(self):
-        from r2s_batch.native_review import hinge_shape_contacts
+        from r2s_newton.workflows.native_review import hinge_shape_contacts
         root = "/World/Assets/door"
         labels = [root+"/Base/part_0",root+"/Moving/part_1","/Robot/finger","/Case/stop"]
         tracker = AssetContacts({"door":{"parts":[{},{}],"dynamic":True,

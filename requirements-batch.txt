@@ -1,9 +1,1 @@
-mujoco==3.3.7
-usd-core==25.11
-numpy>=1.26,<2
-scipy>=1.12,<1.18
-opencv-python-headless>=4.10,<4.12
-h5py>=3.10,<4
-Pillow>=10
-trimesh>=4.5,<5
-google-crc32c>=1.5,<2
+.[reconstruction]

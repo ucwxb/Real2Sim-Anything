@@ -7,9 +7,9 @@ import shutil
 import numpy as np
 from pxr import Usd
 
-from r2s_batch import provider
-from r2s_batch.pipeline import sha
-from r2s_batch.sources import sheet, video_info
+from r2s_newton.workflows import provider
+from r2s_newton.workflows.pipeline import sha
+from r2s_newton.workflows.sources import sheet, video_info
 from r2s_newton.contract import read_json
 
 
@@ -111,7 +111,7 @@ def refine(pipe, config, rounds):
                   "Use the independent task result and previous measurements.\n" +
                   json.dumps(dict(instruction=spec["instruction"], parameters=schema, values=values,
                                   result=record.get("original"), history=history)))
-        from r2s_batch.pipeline import cached
+        from r2s_newton.workflows.pipeline import cached
 
         def assess(feedback):
             return provider.request(folder, "oracle", prompt + "\nValidation feedback: " + feedback,

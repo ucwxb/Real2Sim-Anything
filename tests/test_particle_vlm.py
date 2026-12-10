@@ -10,16 +10,16 @@ from urllib.error import HTTPError
 import cv2
 import numpy as np
 
-from r2s_batch import particle_refine, provider
-from r2s_batch.particle_repairs import propose
-from r2s_batch.particle_scene_results import assess
-from r2s_batch.pipeline import generate_assets, read
+from r2s_newton.workflows import particle_refine, provider
+from r2s_newton.workflows.particle_repairs import propose
+from r2s_newton.workflows.particle_scene_results import assess
+from r2s_newton.workflows.pipeline import generate_assets, read
 
 
 class ParticleVLMTests(TestCase):
     def test_cloth_geometry_review_samples_rest_and_matched_contacts(self):
-        from r2s_batch.particle_asset_repair import cloth_revision_frames
-        from r2s_batch.sources import sheet
+        from r2s_newton.workflows.particle_asset_repair import cloth_revision_frames
+        from r2s_newton.workflows.sources import sheet
 
         source = {"frames": 322, "fps": 15}
         checks = [{"body": "cloth", "frame": frame, "hand": hand}
@@ -31,7 +31,7 @@ class ParticleVLMTests(TestCase):
         self.assertEqual(contact, 204)
         self.assertEqual(frames, [0, 201, 204, 207, 214, 233, 321])
         decoded = {frame: np.full((20, 40, 3), 160, dtype=np.uint8) for frame in frames}
-        with patch("r2s_batch.sources.read_video_frames", return_value=decoded):
+        with patch("r2s_newton.workflows.sources.read_video_frames", return_value=decoded):
             review_image = cv2.imdecode(np.frombuffer(sheet("source.mp4", frames), np.uint8), cv2.IMREAD_COLOR)
         self.assertEqual(review_image.shape, (540, 1080, 3))
         self.assertGreater(review_image[450, 180, 0], 100)
@@ -138,8 +138,8 @@ class ParticleVLMTests(TestCase):
                 "materials": {"water": {"verdict": "match", "action": "none", "view": "wrist_left",
                                         "frame": 0, "evidence": "Clear liquid"}},
             }
-            with (patch("r2s_batch.particle_scene_results.liquid_result", return_value={"passed": False}),
-                  patch("r2s_batch.particle_scene_results.sheet", return_value=b"sample"),
+            with (patch("r2s_newton.workflows.particle_scene_results.liquid_result", return_value={"passed": False}),
+                  patch("r2s_newton.workflows.particle_scene_results.sheet", return_value=b"sample"),
                   patch.object(provider, "request", return_value=reply) as request):
                 first = assess(root, replay, source, {})
                 second = assess(root, replay, source, {})
@@ -172,9 +172,9 @@ class ParticleVLMTests(TestCase):
                 self.assertIn("short pile", prompt)
                 return {"id": asset}
 
-            with patch("r2s_batch.physics_modeling.validate_asset"):
+            with patch("r2s_newton.workflows.physics_modeling.validate_asset"):
                 for _ in range(2):
-                    generate_assets(root, request, {}, native=True, source=source, frames=range(12))
+                    generate_assets(root, request, {}, source=source, frames=range(12))
             self.assertEqual(calls, [None, "source_material_review", "fabric"])
 
     def test_cloud_appearance_proposal_creates_a_revision_of_the_sealed_material(self):
@@ -272,7 +272,7 @@ class ParticleVLMTests(TestCase):
 
     def test_swept_support_diagnosis_excludes_overhanging_cloth(self):
         import numpy as np
-        from r2s_batch.particle_scene_results import cloth_support_crossings
+        from r2s_newton.workflows.particle_scene_results import cloth_support_crossings
         record = dict(support_bounds=[[-1,-1,-.1],[1,1,0]],parameters={"particle_radius_m":.003})
         points = np.array([[[0,0,.005],[1.1,0,.005]],[[0,0,.003],[1.1,0,-.02]],
                            [[0,0,-.012],[.9,0,-.03]]])
@@ -282,7 +282,7 @@ class ParticleVLMTests(TestCase):
         self.assertAlmostEqual(report["max_depth_below_top_m"],.012)
 
     def test_rim_repair_uses_acquisition_event_before_liquid_fault(self):
-        from r2s_batch.particle_repairs import parameter_options
+        from r2s_newton.workflows.particle_repairs import parameter_options
         with TemporaryDirectory() as directory:
             root = Path(directory)
             source = root/"output/source"
@@ -304,7 +304,7 @@ class ParticleVLMTests(TestCase):
 
     def test_probe_capture_requires_matching_scene_and_live_controls(self):
         import numpy as np
-        from r2s_batch.particle_scene_results import compare_cloth_probe
+        from r2s_newton.workflows.particle_scene_results import compare_cloth_probe
         with TemporaryDirectory() as directory:
             root = Path(directory)
             points = np.zeros((8,4,3))
@@ -325,7 +325,7 @@ class ParticleVLMTests(TestCase):
 
     def test_cup_pad_geometry_separates_depth_below_lip_from_inside_wall(self):
         import numpy as np
-        from r2s_batch.particle_scene_results import rim_pad_depth
+        from r2s_newton.workflows.particle_scene_results import rim_pad_depth
         vessel = {"z_m":[0,.08],"r_m":[.025,.04],"local_floor_m":-.04}
         pad = np.array([[.052,0,.018],[.025,0,.036],[.010,0,.041]])
         metrics = rim_pad_depth(pad,vessel)
@@ -334,7 +334,7 @@ class ParticleVLMTests(TestCase):
         self.assertIsNone(rim_pad_depth(pad+np.array([.1,0,0]),vessel)["deepest_inside_cavity_m"])
 
     def test_inside_outside_pinch_mismatch_defers_friction_candidate(self):
-        from r2s_batch.particle_repairs import parameter_options
+        from r2s_newton.workflows.particle_repairs import parameter_options
         with TemporaryDirectory() as directory:
             source = Path(directory)/"output/source"
             source.mkdir(parents=True)

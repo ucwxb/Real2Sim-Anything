@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from r2s_batch import provider
+from r2s_newton.workflows import provider
 
 
 class UsageTests(unittest.TestCase):

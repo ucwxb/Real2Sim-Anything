@@ -5,11 +5,11 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from r2s_batch.cloth_full_capture import stage_contact, stage_geometry
-from r2s_batch.cloth_solver_compare import (calibrated_pad_tip_candidate, closed_pad_motion, manipulation_checks, next_probe, pad_proximity,
+from r2s_newton.workflows.cloth_full_capture import stage_contact, stage_geometry
+from r2s_newton.workflows.cloth_solver_compare import (calibrated_pad_tip_candidate, closed_pad_motion, manipulation_checks, next_probe, pad_proximity,
                                            prepare, read_prefix, read_rollout, refinement_for)
-from r2s_batch.cloth_source_hem import folded_layer_candidate, local_hem_layer_gap
-from r2s_batch.particle_scene_results import cloth_result, measured_cloth_manipulation
+from r2s_newton.workflows.cloth_source_hem import folded_layer_candidate, local_hem_layer_gap
+from r2s_newton.workflows.particle_scene_results import cloth_result, measured_cloth_manipulation
 from r2s_newton.cloth_boundary import ClothBoundary
 from r2s_newton.cloth_capture import CAPTURE_FILES, file_hash, verify_external_capture
 from r2s_newton.contract import write_json

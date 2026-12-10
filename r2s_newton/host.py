@@ -14,7 +14,7 @@ import time
 from uuid import uuid4
 
 from . import IMAGE
-from .contract import Blocked, checked_compiled, digest, inventory, read_spec
+from .contract import Blocked, checked_compiled, digest, file_digest, inventory, read_spec
 
 ROOT = Path(os.environ.get("R2S_NEWTON_WORK_DIR", Path.cwd())).resolve()
 PACKAGE = Path(__file__).resolve().parent
@@ -233,8 +233,13 @@ def run_container(image, entry, args, log, timeout, *, stream_output=False, **kw
 
 
 def adapter_digest():
-    return digest({name: value for name, value in inventory(PACKAGE).items()
-                   if name.endswith(".py") and "/__pycache__/" not in name})
+    return digest({source.name: file_digest(source) for source in PACKAGE.glob("*.py")})
+
+
+def copy_runtime(destination):
+    destination.mkdir()
+    for source in PACKAGE.glob("*.py"):
+        shutil.copyfile(source, destination / source.name)
 
 
 def frozen_adapter(key):
@@ -254,11 +259,7 @@ def frozen_adapter(key):
             return dest
         with tempfile.TemporaryDirectory(dir=base) as tmp:
             candidate = Path(tmp) / "r2s_newton"
-            candidate.mkdir()
-            for py in PACKAGE.rglob("*.py"):
-                other = candidate / py.relative_to(PACKAGE)
-                other.parent.mkdir(exist_ok=True, parents=True)
-                shutil.copyfile(py, other)
+            copy_runtime(candidate)
             if digest(inventory(candidate)) != key:
                 raise Blocked("Compiled inputs require the original Newton image and adapter revision")
             candidate.rename(dest)

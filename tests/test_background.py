@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from r2s_batch import background
+from r2s_newton.workflows import background
 
 
 class BackgroundPipelineTests(unittest.TestCase):
@@ -62,6 +62,6 @@ class BackgroundPipelineTests(unittest.TestCase):
         root = Path("/tmp/background-cloth")
         value = background.asset_campaign_plan(config, root, Path("/example/gallery"), 2, 10)
         stage, = value["stages"]
-        self.assertIn("r2s_batch.asset_campaign", stage["argv"])
+        self.assertIn("r2s_newton.workflows.asset_campaign", stage["argv"])
         self.assertIn("/example/gallery", stage["argv"])
         self.assertEqual(stage["outputs"], [str(root / "embodiedgen/droid_fold/asset-comparison.json")])

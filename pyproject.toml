@@ -18,5 +18,6 @@ reconstruction = ["mujoco==3.3.7","usd-core==25.11","scipy>=1.12,<1.18","opencv-
 [project.scripts]
 real2sim = "real2sim.cli:main"
 
-[tool.setuptools.packages.find]
-include = ["real2sim", "r2s_batch", "r2s_newton"]
+[tool.setuptools]
+packages = ["real2sim", "r2s_newton", "r2s_newton.workflows", "r2s_batch"]
+package-dir = {r2s_batch = "compat/r2s_batch"}

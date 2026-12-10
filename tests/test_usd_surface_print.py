@@ -10,9 +10,9 @@ from PIL import Image
 from pxr import Usd, UsdPhysics
 import trimesh
 
-from r2s_batch.native_gallery import mesh_for
-from r2s_batch.usd_assets import write_asset
-from r2s_batch.usd_surface_print import add_recorded_print
+from r2s_newton.workflows.native_gallery import mesh_for
+from r2s_newton.workflows.usd_assets import write_asset
+from r2s_newton.workflows.usd_surface_print import add_recorded_print
 from r2s_newton.compiler import closure
 from r2s_newton.contract import digest
 

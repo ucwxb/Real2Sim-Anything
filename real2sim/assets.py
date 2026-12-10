@@ -4,11 +4,11 @@ import re
 
 import numpy as np
 
-from r2s_batch import asset_workflow, provider
-from r2s_batch.pipeline import generate_assets, read, sha
-from r2s_batch.sources import sheet, video_info
-from r2s_batch.usd_assets import write_asset
-from r2s_batch.usd_visual_assets import apply_visual_assets
+from r2s_newton.workflows import asset_workflow, provider
+from r2s_newton.workflows.pipeline import generate_assets, read, sha
+from r2s_newton.workflows.sources import sheet, video_info
+from r2s_newton.workflows.usd_assets import write_asset
+from r2s_newton.workflows.usd_visual_assets import apply_visual_assets
 
 
 def build(root, videos, instruction, runtime=None, material_hints=None):
@@ -37,7 +37,7 @@ def build(root, videos, instruction, runtime=None, material_hints=None):
     def ask(stage, prompt, images, **kwargs):
         return provider.request(root, stage, instruction + "\n" + prompt, images, **kwargs)
 
-    plan, specs = generate_assets(root, ask, images, native=True, source=source, frames=indices,
+    plan, specs = generate_assets(root, ask, images, source=source, frames=indices,
                                   material_hints=material_hints)
     if runtime:
         asset_workflow.prepare(root, source, runtime, {})

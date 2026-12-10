@@ -136,7 +136,7 @@ def run_models(root, manifest, runtime):
             if script=="generate" and runtime.get("embodied_no_site"):
                 python.append("-S")
             with (folder/(script+".log")).open("ab") as log:
-                subprocess.run([*python,"-u","-m","r2s_batch.sam_embodiedgen",script,*arguments],
+                subprocess.run([*python,"-u","-m","r2s_newton.workflows.sam_embodiedgen",script,*arguments],
                                env=env,stdout=log,stderr=subprocess.STDOUT,timeout=3600,check=True)
     return masks,meshes
 

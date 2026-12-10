@@ -15,12 +15,9 @@ from urllib.error import URLError
 
 from PIL import Image
 
+from r2s_newton.contract import read_json as read
 from r2s_newton.roboenv_client import Client
 from . import astra_recording, provider
-
-
-def read(path):
-    return json.loads(path.read_text())
 
 
 def observation_images(observation):
@@ -158,7 +155,7 @@ def docker(*args):
 def spatialrt_fingerprint(checkout):
     """Identify the optional observation implementation independently of the frozen task."""
     checkout = Path(checkout).resolve()
-    engine = Path(__file__).resolve().parents[1]/"r2s_newton"
+    engine = Path(__file__).resolve().parents[1]
     files = {
         "camera_adapter": engine/"spatialrt_camera.py",
         "material":engine/"spatialrt_material.py",
@@ -205,7 +202,7 @@ def collect(args):
     rollout = out/"rollout"
     rollout.mkdir()
     model, effort = (policy["model"],policy["effort"]) if policy else provider.model_settings()
-    cache = Path(os.environ.get("R2S_NEWTON_CACHE_DIR", Path(__file__).resolve().parents[1]/".cache/newton")).resolve()
+    cache = Path(os.environ.get("R2S_NEWTON_CACHE_DIR", Path.cwd()/".cache/newton")).resolve()
     cache.mkdir(parents=True, exist_ok=True)
     sim_image = docker("build", "-q", task / "environment/sim")
     if not args.catalog:
@@ -220,7 +217,7 @@ def collect(args):
         source = spatialrt.resolve()
         if not (source/"spatialrt/ops/splitspace.py").is_file():
             raise ValueError("Expected a SpatialRT source checkout")
-        module = Path(__file__).resolve().parents[1]/"r2s_newton"
+        module = Path(__file__).resolve().parents[1]
         render_args = ["-v", f"{source}:/opt/spatialrt:ro", "-e", "PYTHONPATH=/opt/r2s-code:/opt/spatialrt",
                        "-e", "R2S_POLICY_CAMERA=spatialrt"]
         location=getattr(args,"spatialrt_capsules",None)
@@ -322,10 +319,12 @@ def collect(args):
         with capsule.with_suffix(".lock").open("a") as lock:
             fcntl.flock(lock,fcntl.LOCK_EX)
             if capsule_issue(capsule, row["compiledKey"]):
+                from r2s_newton.host import adapter_digest, frozen_adapter
+                runtime = frozen_adapter(adapter_digest())
                 with (out/"spatialrt-bake.log").open("w") as log:
                     subprocess.run(["docker","run","--rm","--network","none","--gpus",f"device={args.gpu}",
                         "--shm-size","2g","-v",f"{cache}:/cache","-v",f"{rollout/'evidence'}:/evidence:ro",
-                        "-v",f"{module}:/opt/r2s-code/r2s_newton:ro","-e","PYTHONPATH=/opt/r2s-code",
+                        "-v",f"{runtime}:/opt/r2s-code/r2s_newton:ro","-e","PYTHONPATH=/opt/r2s-code",
                         "-e","R2S_KIT_CACHE=/cache/kit","-e","OMNI_KIT_ALLOW_ROOT=1","-e","NVIDIA_DRIVER_CAPABILITIES=all",
                         "--entrypoint","/isaac-sim/python.sh",sim_image,"-m","r2s_newton.spatialrt_bake",
                         "/evidence","/cache/spatialrt/"+capsule.name],stdout=log,stderr=subprocess.STDOUT,check=True)

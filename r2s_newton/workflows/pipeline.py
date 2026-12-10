@@ -1,5 +1,5 @@
 """Source-conditioned asset inventory, geometry generation and review contracts."""
-import hashlib
+from r2s_newton.contract import file_digest as sha
 import json
 import os
 
@@ -7,9 +7,10 @@ os.environ.setdefault("MUJOCO_GL", "egl")
 import mujoco as mj
 import numpy as np
 
+from r2s_newton.contract import read_json as read
 from . import dual_franka, provider
 from .motion import calibration, control_joints, targets
-from .scene import ident, make_body
+from .scene import ident
 
 SCHEMA = """One asset JSON object with id, position_m [x,y,z], rotation_rad [rx,ry,rz],
 dynamic (boolean), and parts. Each part has shape (box/ellipsoid/sphere/cylinder/capsule),
@@ -19,18 +20,6 @@ For visibly translucent parts supply opacity [0..1], where 1 is opaque (the defa
 Give glass, its opaque rim, and its handle separate parts when visible in the demonstration.
 Build visible shape and collision from the same compound parts. Metric Z up, robot faces +X,
 left is +Y. Place static supports under dynamic bodies. Preserve real dimensions and timing."""
-
-
-def read(path):
-    return json.loads(path.read_text())
-
-
-def sha(path):
-    with path.open("rb") as stream:
-        h = hashlib.sha256()
-        for chunk in iter(lambda: stream.read(1 << 20), b""):
-            h.update(chunk)
-        return h.hexdigest()
 
 
 def cached(path, generate, validate, *, attempts=2):
@@ -51,7 +40,7 @@ def cached(path, generate, validate, *, attempts=2):
     raise provider.ReplyValidationError(f"{path.stem}: invalid model response after {attempts} attempts: {error}")
 
 
-def check_plan(plan, *, native=False):
+def check_plan(plan):
     objects, events = plan["assets"], plan["events"]
     if not isinstance(objects, list) or not 1 <= len(objects) <= 48:
         raise ValueError("Expected 1 to 48 uniquely named assets")
@@ -66,13 +55,12 @@ def check_plan(plan, *, native=False):
         or not all(isinstance(e, str) and e for e in events)
     ):
         raise ValueError("Expected a list of observable source events")
-    if native:
-        from .physics_modeling import KINDS
-        if any(a.get("kind", "rigid") not in KINDS for a in objects):
-            raise ValueError("Unknown physical asset kind")
+    from .physics_modeling import KINDS
+    if any(a.get("kind", "rigid") not in KINDS for a in objects):
+        raise ValueError("Unknown physical asset kind")
 
 
-def check_review(result, events, ids, family, *, native=False):
+def check_review(result, events, ids, family):
     offset, _ = calibration(result.get("oracle_adjustment", {}))
     if family != "egodex" and offset.any():
         raise ValueError("Recorded robot source frame is fixed")
@@ -98,14 +86,11 @@ def check_review(result, events, ids, family, *, native=False):
     for a in changes:
         if a["id"] not in ids:
             raise ValueError("Unknown asset replacement")
-        if native:
-            from .physics_modeling import kind, validate_asset
-            validate_asset(a, kind(ids[a["id"]]), inventory=ids)
-            if kind(a) == "deformable" and (a["physics"]["triangles"] != ids[a["id"]]["physics"]["triangles"]
-                    or len(a["physics"]["vertices_m"]) != len(ids[a["id"]]["physics"]["vertices_m"])):
-                raise ValueError("Retain frozen cloth landmark indices when revising a candidate")
-        else:
-            make_body(a)
+        from .physics_modeling import kind, validate_asset
+        validate_asset(a, kind(ids[a["id"]]), inventory=ids)
+        if kind(a) == "deformable" and (a["physics"]["triangles"] != ids[a["id"]]["physics"]["triangles"]
+                or len(a["physics"]["vertices_m"]) != len(ids[a["id"]]["physics"]["vertices_m"])):
+            raise ValueError("Retain frozen cloth landmark indices when revising a candidate")
 
 
 def context(robot, source, frames):
@@ -141,7 +126,7 @@ def context(robot, source, frames):
     )
 
 
-def generate_assets(root, ask, real, *, native=False, required_kind=None, source=None, frames=None,
+def generate_assets(root, ask, real, *, required_kind=None, source=None, frames=None,
                     material_hints=None):
     from .physics_modeling import ASSET_GUIDANCE, validate_asset
 
@@ -151,13 +136,12 @@ def generate_assets(root, ask, real, *, native=False, required_kind=None, source
         "with a fixed base, deformable for a task-relevant thin flexible surface, and fluid for a "
         "task-relevant liquid. Record moving part, hand roles, first contact and observed outcome in "
         "the ordered events. A fully detached lid is rigid."
-        if native else ""
     )
     if required_kind:
         mechanisms += f" This source has been selected for a task-critical {required_kind} asset. Locate and identify it in the real views."
 
     def validate_plan(value):
-        check_plan(value,native=native)
+        check_plan(value)
         if required_kind and not any(row.get("kind")==required_kind for row in value["assets"]):
             raise ValueError(f"Identify the observed task-critical {required_kind} asset")
 
@@ -166,18 +150,15 @@ def generate_assets(root, ask, real, *, native=False, required_kind=None, source
         lambda err: ask(
             "assets",
             "Inventory the whole visible manipulation scene (robot supplied separately), including room supports, "
-            "fixtures, tools and manipulands. JSON {assets:[{id,description"
-            + (",kind" if native else "") + "}], events:[string]}."
+            "fixtures, tools and manipulands. JSON {assets:[{id,description,kind}], events:[string]}."
             " Use lowercase ASCII snake_case ids. Freeze testable visible action milestones in temporal order, "
             "including frame numbers and final placement." + mechanisms + " " + err,
             real,
         ),
         validate_plan,
     )
-    material = {}
-    if native:
-        from .material_review import inspect
-        material = inspect(root, plan, source, ask=ask, images=real, frames=frames, hints=material_hints)
+    from .material_review import inspect
+    material = inspect(root, plan, source, ask=ask, images=real, frames=frames, hints=material_hints)
     directory = root / "assets"
     directory.mkdir(exist_ok=True)
     assets = {}
@@ -193,18 +174,15 @@ def generate_assets(root, ask, real, *, native=False, required_kind=None, source
         def check(asset):
             if asset["id"] != key:
                 raise ValueError("Asset id changed")
-            if native:
-                validate_asset(asset, expected, inventory=[a["id"] for a in plan["assets"]])
-            else:
-                make_body(asset)
+            validate_asset(asset, expected, inventory=[a["id"] for a in plan["assets"]])
 
         assets[key] = cached(
             directory / (key + ".json"),
             lambda err: ask(
                 "assets",
                 ("One metric Z-up asset with id, position_m, rotation_rad, dynamic, parts and physics. "
-                 + ASSET_GUIDANCE[expected] if native and expected in ("deformable", "fluid")
-                 else SCHEMA + ("\n" + ASSET_GUIDANCE.get(expected, "") if native else ""))
+                 + ASSET_GUIDANCE[expected] if expected in ("deformable", "fluid")
+                 else SCHEMA + "\n" + ASSET_GUIDANCE.get(expected, ""))
                 + "\nProduce only this asset: "
                 + json.dumps(item)
                 + ". Layout context: "
