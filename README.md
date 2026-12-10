@@ -1,4 +1,4 @@
-# Real2Sim-Anything
+# <img src="docs/images/logo.png" width="44" alt=""> Real2Sim-Anything
 
 Turn manipulation videos into editable OpenUSD assets, tune scene physics against the recording in Newton, and export scored Harbor tasks for policy rollouts.
 
@@ -34,6 +34,8 @@ DROID footage on the left, Newton RTX on the right. The loop shows the gripper p
 2. **Tune the scene.** Give `Pipeline.refine()` the source videos, a verifier and the properties it can change. Each round compares matching camera frames, tests a change in Newton and records the score and API usage. RTX is the default renderer for refinement. SpatialRT is optional. [Refinement guide](docs/usage.md#2-refine-a-scene-with-a-model-api)
 3. **Collect trajectories.** Package the scene and verifier with `Pipeline.export()`. Run `Pipeline.rollout()` with your model API or recorded Oracle actions to save videos, trajectories and a task score. [Harbor example](docs/usage.md#3-export-a-harbor-task-and-collect-policy-trajectories)
 
-[Pipeline diagram](docs/images/method.jpg) · [Workflow and physics skills](.agents/skills/)
+![Pipeline from camera recordings through editable USD assets and Newton scene refinement to Harbor policy rollouts](docs/images/method.jpg)
+
+[Workflow and physics skills](.agents/skills/)
 
 Project code is licensed under [Apache 2.0](LICENSE). Robot assets and [SpatialRT](docs/spatialrt/LICENSE) retain their upstream licenses.
