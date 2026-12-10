@@ -1,30 +1,66 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8f8fc"><meta name="description" content="Real2Sim-Anything reconstructs editable assets from video, refines their physics and runs policies on exportable Harbor tasks."><title>Real2Sim-Anything · Interactive project</title><link rel="icon" href="images/logo.png"><link rel="stylesheet" href="style.css"><script defer src="project.js"></script></head>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Reconstruct robot scenes from video and replay the recorded interaction in Newton.">
+  <title>Real2Sim-Anything</title>
+  <link rel="icon" href="images/logo.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="project.js"></script>
+</head>
 <body>
-<header><div class="wrap bar"><a class="wordmark" href="#top"><img src="images/logo.png" width="31" height="30" alt=""> Real2Sim-Anything</a><nav aria-label="Project navigation"><a href="#replays">Replays</a><a href="#pipeline">Pipeline</a><a href="https://github.com/ucwxb/Real2Sim-Anything/tree/main/robots">Robots</a><a class="git" href="https://github.com/ucwxb/Real2Sim-Anything">GitHub ↗</a></nav></div></header>
-<main id="top">
-<section class="hero"><div class="wrap intro"><div class="hero-copy"><h1>Real2Sim<span>Anything</span></h1><p>Reconstruct assets from manipulation video, fit scene physics to the recording, and score a policy in Newton.</p><div class="hero-links"><a class="button" href="#replays">Watch replays ↓</a><a href="https://github.com/ucwxb/Real2Sim-Anything#quickstart">Run the demos ↗</a></div></div><figure class="emblem"><img src="images/logo.png" width="560" height="512" alt="A folded cobalt gripper with an orange inner face"></figure></div></section>
-<section id="replays" class="wrap section"><div class="section-heading"><div class="kicker"><b></b> SCENE LIBRARY</div><h2>Real and replay</h2><p>Compare the DROID recording with its Newton RTX replay. Each column follows one camera, with the recording above its matching simulation frame.</p></div>
-<div id="scene-picks" class="picks" aria-label="Scenes"></div>
-<article class="monitor"><div class="monitor-head"><div><p class="kicker" id="kind"></p><h3 id="scene-title"></h3></div><span class="score" id="score"></span></div>
-<video id="clip" data-preview muted loop controls playsinline preload="metadata" aria-label="Synchronized DROID recording and Newton RTX replay from three cameras"></video>
-<div class="legend"><span><i></i> Top · Real recording</span><span><i></i> Bottom · Newton RTX</span><span>Exterior 1 / Exterior 2 / Wrist</span></div></article><div class="detail"><p id="scene-description"></p><p id="spec"></p></div>
-</section>
-<section class="wrap section" id="demos">
-<div class="section-heading"><h2>Run these DROID demos</h2><p>These complete replays use Newton SensorCamera. Reproduce either one with the <a href="https://github.com/ucwxb/Real2Sim-Anything#quickstart">quickstart commands</a>.</p></div>
-<div class="demo-grid">
-<article id="microwave" class="demo-card">
-<video data-preview muted loop controls playsinline preload="metadata" width="640" height="360" aria-label="Close a microwave door, exterior camera" src="media/native/microwave/exterior_1_left.mp4"></video>
-<h3>Close a microwave door</h3><p>The gripper pushes the door through 50.28° and releases it.</p>
-<a href="media/native/microwave/eval_record.json">Verifier result</a> · <a href="media/native/microwave/wrist_left.mp4">Wrist view</a>
-</article>
-<article id="bottle" class="demo-card">
-<video data-preview muted loop controls playsinline preload="metadata" width="640" height="360" aria-label="Pour from a transparent bottle, exterior camera" src="media/native/bottle/exterior_1_left.mp4"></video>
-<h3>Pour from a transparent bottle</h3><p>The cup collects 88.5 mL from the tilted bottle.</p>
-<a href="media/native/bottle/eval_record.json">Verifier result</a> · <a href="media/native/bottle/wrist_left.mp4">Wrist view</a>
-</article>
-</div></section>
-<section id="pipeline" class="method"><div class="wrap section"><div class="section-heading"><div class="kicker"><b></b> METHOD</div><h2>From capture to rollout</h2></div>
-<figure class="method-figure"><img src="images/method.jpg" width="1500" height="620" alt="Source camera views become editable OpenUSD assets, then a replay and repair loop produces a Harbor task for policy rollout"></figure><p class="method-links"><a href="https://github.com/ucwxb/Real2Sim-Anything/blob/main/docs/usage.md">Explore the Python API ↗</a><a href="https://github.com/ucwxb/Real2Sim-Anything/tree/main/robots">Browse robot assets ↗</a></p></div></section>
-<section id="policy" class="wrap section"><div class="section-heading"><div class="kicker"><b></b> POLICY ROLLOUT</div><h2>A grasp, step by step</h2><p>The model lifted the pepper and passed all five task checks. Scrub the wrist video to see how each of the seven arm joints moved.</p></div><div class="policy-grid"><video controls data-preview muted loop playsinline id="policy-video" preload="metadata" src="media/pepper-policy.mp4" aria-label="Model-driven pepper transfer"></video><div class="plot"><div class="plot-head"><h3>Joint position</h3><output id="clock">0.00 s</output></div><canvas id="joints" role="img" aria-label="Seven measured joint angles in radians over time"></canvas><div id="axes"></div><p>Measured lift <strong>13.14 cm</strong></p><a href="media/pepper-joints.json" download>Download trajectory ↗</a></div></div></section>
-</main><footer><div class="wrap bar"><span>Real2Sim-Anything</span><a href="https://github.com/ucwxb/Real2Sim-Anything#quickstart">Code &amp; API ↗</a></div></footer></body></html>
+<main>
+  <header>
+    <h1><img src="images/logo.png" width="48" height="48" alt="">Real2Sim-Anything</h1>
+    <p>Build editable robot scenes from video, tune their physics in Newton, and export Harbor tasks to collect policy trajectories.</p>
+    <nav aria-label="Project links">
+      <a href="https://github.com/ucwxb/Real2Sim-Anything">GitHub</a>
+      <a href="https://github.com/ucwxb/Real2Sim-Anything#quickstart">Quickstart</a>
+      <a href="https://github.com/ucwxb/Real2Sim-Anything/blob/main/docs/usage.md">Python API</a>
+    </nav>
+  </header>
+
+  <section id="replays" aria-labelledby="replay-title">
+    <div class="section-head">
+      <h2 id="replay-title">Replays</h2>
+      <select id="scene" aria-label="Choose a replay">
+        <optgroup label="DROID and Newton RTX">
+          <option value="pepper">Place a pepper in a bowl</option>
+          <option value="pen">Take a pen from a cup</option>
+        </optgroup>
+        <optgroup label="Newton SensorCamera">
+          <option value="microwave">Close a microwave door</option>
+          <option value="bottle">Pour from a bottle into a cup</option>
+        </optgroup>
+        <optgroup label="Model rollout">
+          <option value="policy">Pepper transfer with a policy</option>
+        </optgroup>
+      </select>
+    </div>
+    <figure>
+      <video id="clip" controls muted loop playsinline preload="metadata" width="1280" height="360"
+             src="media/pepper-comparison.mp4" aria-label="Place a pepper in a bowl"></video>
+      <figcaption>
+        <span id="caption">DROID recording on the left, Newton RTX on the right. Exterior camera.</span>
+        <span id="resources"><a href="media/pepper.mp4">All three views</a></span>
+      </figcaption>
+    </figure>
+    <details id="joints" hidden>
+      <summary>Joint trajectories</summary>
+      <svg id="trace" viewBox="0 0 700 100" role="img" aria-label="Seven arm joint angles over time">
+        <line id="playhead" y1="0" y2="100" stroke="currentColor"></line>
+      </svg>
+      <output id="time"></output>
+    </details>
+  </section>
+
+  <section id="pipeline" aria-labelledby="run-title">
+    <h2 id="run-title">Run the demos</h2>
+    <p>Install the project with the <a href="https://github.com/ucwxb/Real2Sim-Anything#quickstart">quickstart</a>, then replay either DROID recording locally.</p>
+    <pre><code>python examples/droid/run.py microwave --out runs/microwave
+python examples/droid/run.py bottle --out runs/bottle</code></pre>
+  </section>
+</main>
+</body>
+</html>

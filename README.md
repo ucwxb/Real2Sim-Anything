@@ -1,23 +1,12 @@
-<div align="center">
+# Real2Sim-Anything
 
-<img src="docs/images/logo.png" width="100" alt="">
-<h1>Real2Sim-Anything</h1>
-<p>Reconstruct editable robot scenes from video, tune their physics in Newton, and export scored tasks for policy rollouts.</p>
-<p><a href="#quickstart">Run the demos</a> · <a href="https://ucwxb.github.io/Real2Sim-Anything/#replays">Watch replays</a> · <a href="docs/usage.md">Python API</a> · <a href="robots/">Robot assets</a></p>
+Turn manipulation videos into editable OpenUSD assets, tune scene physics against the recording in Newton, and export scored Harbor tasks for policy rollouts.
 
-</div>
-
-## Replay gallery
-
-| Transfer a pepper into a bowl | Retrieve a pen from a cup |
-| :---: | :---: |
-| [![Pepper transfer from an exterior camera, real above and RTX below](docs/media/pepper-preview.gif)](https://ucwxb.github.io/Real2Sim-Anything/?scene=pepper#replays) | [![Pen retrieval from the wrist camera, real above and RTX below](docs/media/pen-preview.gif)](https://ucwxb.github.io/Real2Sim-Anything/?scene=pen#replays) |
-
-Both replays passed their task verifiers. The top row in each preview is the DROID recording and the bottom row is the synchronized Newton RTX replay. Select a preview to watch all three camera views.
+[Project page](https://ucwxb.github.io/Real2Sim-Anything/) · [Python API](docs/usage.md) · [Robot assets](robots/)
 
 ## Quickstart
 
-Run two recorded DROID tasks locally on Linux with Python 3.12 and FFmpeg. These demos use Newton Steel and SensorCamera and require no model API key. The first run downloads the calibrated Franka arm and gripper assets.
+Replay two DROID tasks with their recorded Franka controls. Use Linux, Python 3.12 and FFmpeg. Both demos run locally without an API key.
 
 ```bash
 git clone https://github.com/ucwxb/Real2Sim-Anything.git
@@ -31,32 +20,20 @@ python examples/droid/run.py microwave --out runs/microwave
 python examples/droid/run.py bottle --out runs/bottle
 ```
 
-The commands use the first visible CUDA device. Add `--device cpu` for a CPU replay. On CUDA 12 hosts, install the matching [Warp wheel](https://nvidia.github.io/warp/v1.20/user_guide/installation.html).
+Open `runs/bottle/replay/wrist_left.mp4` to see the pour, or `runs/bottle/grade/eval_record.json` to check how much water reached the cup. Each run also saves the editable scene in `delivery/solution/`. The demos use Newton Steel and SensorCamera. Add `--device cpu` for CPU playback. CUDA 12 hosts need the matching [Warp wheel](https://nvidia.github.io/warp/v1.20/user_guide/installation.html).
 
-| Demo | What the verifier measures | Full recording |
-| --- | --- | --- |
-| Close a microwave door | Gripper contact and door rotation through release | [Three views and score](docs/media/native/microwave/) |
-| Pour from a transparent bottle into a cup | Bottle lift, tilt and liquid retained by the cup | [Three views and score](docs/media/native/bottle/) |
+## Replay gallery
 
-Open `runs/bottle/replay/wrist_left.mp4` to watch the pour from the gripper. Inspect `runs/bottle/grade/eval_record.json` for the transferred volume and spill. The editable USD scene is under `delivery/solution/` in each run.
+[![DROID and Newton RTX shown side by side for a pepper transfer and a pen retrieval](docs/media/replay-preview.gif)](https://ucwxb.github.io/Real2Sim-Anything/#replays)
 
-## Build your own task
+DROID footage on the left, Newton RTX on the right. The loop shows the gripper placing a pepper in a bowl, then picking a pen out of a cup. [Watch the full replays](https://ucwxb.github.io/Real2Sim-Anything/#replays)
 
-![From source camera views through asset reconstruction and replay refinement to a scored policy rollout](docs/images/method.jpg)
+## Use your own recordings
 
-1. **Reconstruct editable assets.** Give `Pipeline.assets()` named camera videos and a task instruction to generate OpenUSD layers. For a full robot task, supply camera calibration, physical dimensions and recorded actions alongside the video. The optional SAM and EmbodiedGen adapter adds visual meshes while preserving the collision geometry. [Asset reconstruction guide](docs/usage.md#1-recover-scene-assets)
-2. **Tune a scene against real footage.** Give `Pipeline.refine()` a scene, synchronized reference videos, a verifier and the properties it can change. A vision model compares matching frames after each Newton replay. Set a round budget and inspect the proposed changes, scores and API token usage. RTX is the default renderer for refinement, with SpatialRT available as an option. [Refinement guide](docs/usage.md#2-refine-a-scene-with-a-model-api)
-3. **Export a task and collect trajectories.** Package the scene, action interface and verifier as a Harbor 1.4 task with `Pipeline.export()`. Use `Pipeline.rollout()` to run a model on camera observations, or replay reference actions with `oracle=True`. Each run saves the executed trajectory, camera videos and score. [Harbor and rollout guide](docs/usage.md#3-export-a-harbor-task-and-collect-policy-trajectories)
+1. **Build assets.** Pass named camera videos and an instruction to `Pipeline.assets()` to generate editable USD layers. For a full robot task, supply camera calibration, dimensions and recorded controls. [Asset guide](docs/usage.md#1-recover-scene-assets)
+2. **Tune the scene.** Give `Pipeline.refine()` the source videos, a verifier and the properties it can change. Each round compares matching camera frames, tests a change in Newton and records the score and API usage. RTX is the default renderer for refinement. SpatialRT is optional. [Refinement guide](docs/usage.md#2-refine-a-scene-with-a-model-api)
+3. **Collect trajectories.** Package the scene and verifier with `Pipeline.export()`. Run `Pipeline.rollout()` with your model API or recorded Oracle actions to save videos, trajectories and a task score. [Harbor example](docs/usage.md#3-export-a-harbor-task-and-collect-policy-trajectories)
 
-To try a model-driven rollout, set up the reconstruction environment and connect your vision API as described in the [setup guide](docs/usage.md). Then run the included slider task from the repository root.
+[Pipeline diagram](docs/images/method.jpg) · [Workflow and physics skills](.agents/skills/)
 
-```bash
-real2sim export examples/slider --verifier examples/slider/verify.py --interactive --out runs/slider-task
-real2sim rollout runs/slider-task/interactive --max-turns 6 --out runs/slider-policy
-```
-
-For more scenes, browse the [robot asset catalog](robots/) and the [workflow and physics skills](.agents/skills/) for grasping, articulated joints, cloth and liquids.
-
-## License
-
-The project code is licensed under [Apache 2.0](LICENSE). The robot asset catalog includes upstream notices. SpatialRT retains its [own license](docs/spatialrt/LICENSE).
+Project code is licensed under [Apache 2.0](LICENSE). Robot assets and [SpatialRT](docs/spatialrt/LICENSE) retain their upstream licenses.
