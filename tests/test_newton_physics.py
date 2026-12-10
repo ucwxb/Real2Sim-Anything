@@ -1,4 +1,3 @@
-from enum import IntEnum
 import math
 import os
 from pathlib import Path
@@ -12,7 +11,7 @@ import numpy as np
 
 from r2s_newton.audit_usd_for_newton import FLT_MAX, break_thresholds
 from r2s_newton.contract import read_spec, solver_substeps, write_json
-from r2s_newton.replay import solver_readback
+from r2s_newton.native_contacts import contact_rows
 from r2s_newton.replay_runtime import recorded_body_indices, restore_body_poses
 from r2s_newton.render import capture_trajectory
 from r2s_newton.render_checkpoint import restore, seal_diagnostic
@@ -77,36 +76,20 @@ class GraspSlidingTests(unittest.TestCase):
                     write_json(task, dict(fixture, preset=preset, solver_substeps=requested))
                     self.assertEqual(solver_substeps(read_spec(root)), expected)
 
-    def test_readback_checks_dimension_frequency_and_solref(self):
-        class Cone(IntEnum):
-            mjCONE_ELLIPTIC = 1
-
+    def test_native_contact_gap_uses_world_poses_and_both_margins(self):
         def tensor(values):
             return SimpleNamespace(numpy=lambda: np.asarray(values))
 
-        mujoco = SimpleNamespace(mjtCone=Cone)
-        newton = SimpleNamespace(ShapeFlags=SimpleNamespace(COLLIDE_SHAPES=1))
-        gpu = SimpleNamespace(geom_solref=tensor([[[2 / 480, 1]]]), geom_condim=tensor([3]),
-                              opt=SimpleNamespace(impratio_invsqrt=tensor([0.1]), cone=1))
-        runtime = SimpleNamespace(model=SimpleNamespace(device=SimpleNamespace(is_cuda=True),
-                                                      shape_flags=tensor([1]), shape_label=["/A"]),
-                                  solver=SimpleNamespace(use_mujoco_cpu=False, mjw_model=gpu,
-                                                         mjc_geom_to_newton_shape=tensor([[0]])),
-                                  cfg=SimpleNamespace(num_substeps=2))
-        spec = dict(preset="grasp-sliding", physics_hz=240, default_contact_2dt=False)
-        with patch.dict("sys.modules", {"newton": newton, "mujoco": mujoco}):
-            self.assertEqual(solver_readback(runtime, ["/A"], spec, 2 / 480)["condim"], [3])
-            gpu.geom_condim = tensor([4])
-            with self.assertRaisesRegex(RuntimeError, "dimension"):
-                solver_readback(runtime, ["/A"], spec, 2 / 480)
-            gpu.geom_condim = tensor([3])
-            runtime.cfg.num_substeps = 1
-            with self.assertRaisesRegex(RuntimeError, "480 Hz"):
-                solver_readback(runtime, ["/A"], spec, 2 / 240)
-            runtime.cfg.num_substeps = 2
-            gpu.geom_solref = tensor([[[2 / 240, 1]]])
-            with self.assertRaisesRegex(RuntimeError, "solref"):
-                solver_readback(runtime, ["/A"], spec, 2 / 480)
+        contacts = SimpleNamespace(rigid_contact_count=tensor([1]), rigid_contact_max=4,
+            rigid_contact_shape0=tensor([0]), rigid_contact_shape1=tensor([1]),
+            rigid_contact_point0=tensor([[0., 0., 0.]]), rigid_contact_point1=tensor([[1., 0., 0.]]),
+            rigid_contact_normal=tensor([[0., 1., 0.]]), rigid_contact_margin0=tensor([.03]),
+            rigid_contact_margin1=tensor([.02]))
+        # The static shape is in world space. Rotate the dynamic shape 90° around Z.
+        poses = np.array([[0., -.97, 0., 0., 0., 2**-.5, 2**-.5]])
+        pairs, gaps = contact_rows(contacts, np.array([-1, 0]), poses)
+        np.testing.assert_array_equal(pairs, [[0, 1]])
+        np.testing.assert_allclose(gaps, [-.02])
 
 
 class RecordedRenderTests(unittest.TestCase):

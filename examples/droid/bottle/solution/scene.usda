@@ -32,7 +32,7 @@ def Xform "World"
         )
         {
             quatf xformOp:orient = (1, 0, 0, 0)
-            double3 xformOp:translate = (0.836, -0.098, 0.11473999999999998)
+            double3 xformOp:translate = (0.828, -0.098, 0.11473999999999998)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
         }
 

@@ -13,10 +13,13 @@ readme = "README.md"
 dependencies = ["numpy>=1.26,<2", "tomli-w>=1.0", "Pillow>=10"]
 
 [project.optional-dependencies]
-reconstruction = ["mujoco==3.3.7","usd-core==25.11","scipy>=1.12,<1.18","opencv-python-headless>=4.10,<4.12","h5py>=3.10,<4","trimesh>=4.5,<5","google-crc32c>=1.5,<2"]
+native = ["newton==1.2.1", "usd-core==25.11", "scipy>=1.12,<1.18", "trimesh>=4.5,<5"]
+steel = ["newton[importers]==1.9.0", "newton-usd-schemas==0.9.0", "usd-core==25.11", "scipy>=1.12,<1.18"]
+reconstruction = ["newton==1.2.1","mujoco==3.3.7","usd-core==25.11","scipy>=1.12,<1.18","opencv-python-headless>=4.10,<4.12","h5py>=3.10,<4","trimesh>=4.5,<5","google-crc32c>=1.5,<2"]
 
 [project.scripts]
 real2sim = "real2sim.cli:main"
+real2sim-steel = "r2s_newton.steel_replay:main"
 
 [tool.setuptools]
 packages = ["real2sim", "r2s_newton", "r2s_newton.workflows", "r2s_batch"]

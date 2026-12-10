@@ -13,10 +13,12 @@
   "source_stroke_basis": "standard Polymetis Robotiq stroke; per-unit metadata unavailable",
   "model_open_gap_m": 0.0784875373078836,
   "zero_gap_driver_rad": 0.7305422152797639,
-  "open_limit_frames": 109,
+  "open_limit_frames": 115,
   "open_limit_max_error_m": 0.0065124626921164025,
-  "gripper_control_source": "action_dict.gripper_position",
+  "gripper_control_source": "action_dict.target_gripper_position",
   "initial_gripper_source": "observation.gripper_position[0]",
-  "interval_action": "action[t] drives video frames t to t+1",
-  "source_trajectory_sha256": "5d042e2ea6b02ef4b74afd5084606a314f0be17e5dd516838b55733a53462e53"
+  "interval_action": "raw HDF5 target_gripper_position[t] drives video frames t to t+1",
+  "source_trajectory_sha256": "5d042e2ea6b02ef4b74afd5084606a314f0be17e5dd516838b55733a53462e53",
+  "raw_file_sha256": "d632b6a9b215c2a8a8db84ad8f402bfbe4a2396c8c1b58c9e8d84184d9bad10b",
+  "raw_gripper_dataset": "action/target_gripper_position"
 }

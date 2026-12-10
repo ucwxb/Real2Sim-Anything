@@ -16,7 +16,11 @@ async function load() {
     el('score').textContent=(s.source.startsWith('Repair')?'Repair':'Oracle')+' · '+(s.passed?'passed':'score '+s.score);
     el('score').dataset.pass=s.passed;
     el('scene-description').textContent=s.description;
-    el('demo-link').hidden=!['microwave','bottle'].includes(slug);
+    const publishedDemo=['microwave','bottle'].includes(slug);
+    el('demo-link').hidden=!publishedDemo;
+    const verifiedReplay=el('verified-replay');
+    verifiedReplay.hidden=!publishedDemo;
+    if(publishedDemo) verifiedReplay.href='media/native/'+slug+'/exterior_1_left.mp4';
     const url=new URL(location.href);url.searchParams.set('scene',slug);history.replaceState(null,'',url);
     el('spec').textContent=s.source+' · '+s.frames+' frames · '+s.fps+' fps · 640×360 / view';
   }

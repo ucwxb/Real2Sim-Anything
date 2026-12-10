@@ -75,6 +75,11 @@ def calibrate(root, inputs, intrinsics, source_hash):
             measured=h[path][:n].reshape(values.shape)
             if not np.array_equal(measured.astype(values.dtype),values):
                 raise ValueError("Raw and extracted DROID controls are not aligned: "+key)
+        if "action_dict.target_gripper_position" in r:
+            values = r["action_dict.target_gripper_position"]
+            raw = h["action/target_gripper_position"][:n].reshape(values.shape)
+            if not np.array_equal(raw.astype(values.dtype), values):
+                raise ValueError("Raw and extracted DROID gripper targets differ")
         for view,key in zip(droid.VIEWS,("ext1","ext2","wrist")):
             serial=metadata[key+"_cam_serial"]
             optics=intrinsics[metadata["uuid"]][serial]

@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
+import runpy
 from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
@@ -67,13 +68,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scene", choices=("microwave", "bottle"))
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--steel", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--device", default="cuda:0", help="Newton device, for example cuda:0 or cpu")
     parser.add_argument("--prepare-only", action="store_true", help="Create an editable USD delivery and exit")
-    parser.add_argument("--renderer", choices=("rtx", "spatialrt"), default="rtx")
-    parser.add_argument("--spatialrt-dir", type=Path)
-    parser.add_argument("--timeout", type=int, default=1800)
     args = parser.parse_args()
     out = args.out.resolve()
-    pipe = Pipeline(out, renderer=args.renderer, spatialrt_dir=args.spatialrt_dir)
+    pipe = Pipeline(out)
     delivery = out / "delivery"
     if delivery.exists():
         parser.error("Choose a fresh run directory")
@@ -92,12 +92,16 @@ def main():
         scene.rename(delivery)
     if args.prepare_only:
         print(delivery)
-    else:
-        report = pipe.run(delivery, verifier=delivery / "verify.py", timeout=args.timeout)
-        print(json.dumps({"status": report["status"], "reward": report["reward"],
-                          "videos": str(out / "replay"), "evaluation": str(out / "grade/eval_record.json")}, indent=2))
-        if report["status"] == "BLOCKED":
-            raise SystemExit(2)
+        return
+
+    receipt = pipe.replay_recorded(delivery, device=args.device)
+    result = runpy.run_path(str(delivery / "verify.py"))["evaluate"](out / "replay")
+    grade = out / "grade"
+    grade.mkdir(exist_ok=True)
+    (grade / "eval_record.json").write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps({"replay": receipt, "evaluation": result}, indent=2))
+    if result["verdict"] != "success":
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

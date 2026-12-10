@@ -15,6 +15,28 @@ except ImportError:
 
 @unittest.skipIf(mj is None, "Requires batch kinematic and OpenUSD authoring dependencies")
 class DroidRobotTests(unittest.TestCase):
+    def test_loaded_gripper_uses_commanded_target_during_a_hold(self):
+        from unittest.mock import patch
+        from r2s_newton.workflows import droid
+
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "hold"
+            folder.mkdir()
+            (folder / "source.json").write_text('{"frames": 3, "instruction": "hold"}')
+            trajectory = {
+                "observation.joint_position": np.zeros((3, 7)),
+                "observation.gripper_position": [.3, .68, .68],
+                "action_dict.gripper_position": [.3, .68, .68],
+                "action_dict.target_gripper_position": [.3, 1., 1.],
+                "timestamp_s_nominal": np.arange(3) / 15,
+            }
+            with patch.object(droid, "video_info", return_value=(3, 15, 640, 360)):
+                for key in ("action_dict.target_gripper_position", "action_dict.gripper_position"):
+                    np.savez(folder / "trajectory.npz", **trajectory)
+                    loaded = droid.load(folder.parent, folder.name)
+                    self.assertEqual(loaded["gripper_action_key"], key)
+                    np.testing.assert_array_equal(loaded["gripper_action"], trajectory.pop(key))
+
     @unittest.skipUnless(mj and ROBOT.is_file(), "Set R2S_DROID_MJCF for the calibrated Franka/Robotiq")
     def test_recorded_lens_and_shell_move_together_in_the_flange(self):
         from scipy.spatial.transform import Rotation
@@ -105,7 +127,12 @@ class DroidRobotTests(unittest.TestCase):
                 self.assertTrue(body.HasAPI(UsdPhysics.RigidBodyAPI))
                 inertia = UsdPhysics.MassAPI(body)
                 self.assertAlmostEqual(inertia.GetMassAttr().Get(),model.body_mass[i],places=5)
-                np.testing.assert_allclose(inertia.GetDiagonalInertiaAttr().Get(),model.body_inertia[i],rtol=1e-6)
+                axes = np.asarray(inertia.GetPrincipalAxesAttr().Get().GetImaginary())
+                from scipy.spatial.transform import Rotation
+                rotation = Rotation.from_quat([*axes, inertia.GetPrincipalAxesAttr().Get().GetReal()]).as_matrix()
+                expected_axes = Rotation.from_quat(model.body_iquat[i], scalar_first=True).as_matrix()
+                np.testing.assert_allclose(rotation @ np.diag(inertia.GetDiagonalInertiaAttr().Get()) @ rotation.T,
+                    expected_axes @ np.diag(model.body_inertia[i]) @ expected_axes.T, rtol=3e-5, atol=1e-7)
                 xyz = cache.GetLocalToWorldTransform(body).ExtractTranslation()
                 np.testing.assert_allclose(xyz, data.xpos[i], atol=1e-7)
             driven = [p for p in stage.Traverse() if p.HasAPI(UsdPhysics.DriveAPI,"angular")]
@@ -115,12 +142,11 @@ class DroidRobotTests(unittest.TestCase):
                                          if model.joint(index).name.startswith("joint") else model.joint(index).name))
                 dof=model.jnt_dofadr[index]
                 self.assertAlmostEqual(prim.GetAttribute("newton:armature").Get(),model.dof_armature[dof])
-                self.assertAlmostEqual(prim.GetAttribute("mjc:damping").Get(),model.dof_damping[dof])
-            followers = [p for p in stage.Traverse() if p.HasRelationship("mjc:target")]
+                self.assertAlmostEqual(np.rad2deg(prim.GetAttribute("newton:damping").Get()),model.dof_damping[dof])
+            followers = [p for p in stage.Traverse() if p.HasRelationship("newton:mimicJoint")]
             self.assertEqual(len(followers),model.neq)
             for p in followers:
                 idx = model.joint(p.GetName()).id
                 (row,) = np.where(model.eq_obj1id == idx)[0]
-                self.assertEqual(p.GetAttribute("mjc:coef1").Get(),model.eq_data[row,1])
-                np.testing.assert_allclose(p.GetAttribute("mjc:solref").Get(),model.eq_solref[row])
-                self.assertEqual(str(p.GetRelationship("mjc:target").GetTargets()[0]),"/Robot/Joints/finger_joint")
+                self.assertEqual(p.GetAttribute("newton:mimicCoef1").Get(),model.eq_data[row,1])
+                self.assertEqual(str(p.GetRelationship("newton:mimicJoint").GetTargets()[0]),"/Robot/Joints/finger_joint")

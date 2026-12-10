@@ -29,49 +29,6 @@ def collision_prims(stage, Usd, UsdGeom, UsdPhysics, editable):
         yield prim
 
 
-def solver_readback(runtime, expected, spec, timeconst):
-    import mujoco
-    import newton
-    import numpy as np
-
-    solver = runtime.solver
-    if not runtime.model.device.is_cuda or solver.use_mujoco_cpu:
-        raise RuntimeError("Newton SolverMuJoCo did not initialize on CUDA")
-    gpu = solver.mjw_model
-    shape_ids = solver.mjc_geom_to_newton_shape.numpy()
-    flags = runtime.model.shape_flags.numpy()
-    collisions = (flags & int(newton.ShapeFlags.COLLIDE_SHAPES)) != 0
-    valid = (shape_ids >= 0) & (shape_ids < len(flags))
-    mask = np.zeros(shape_ids.shape, dtype=bool)
-    mask[valid] = collisions[shape_ids[valid]]
-    mapped = set(map(int, shape_ids[mask]))
-    labels = [str(runtime.model.shape_label[index]) for index in sorted(mapped)]
-    if not mapped or set(np.flatnonzero(collisions)) - mapped:
-        raise RuntimeError("GPU geom map does not cover all imported Newton colliders")
-    missing = sorted(path for path in expected if not any(label == path for label in labels))
-    if missing:
-        raise RuntimeError(f"USD collision paths missing from GPU geom map: {missing}")
-    solref = gpu.geom_solref.numpy()[mask]
-    condim = gpu.geom_condim.numpy()[np.any(mask, axis=0)]
-    ratio = float(gpu.opt.impratio_invsqrt.numpy()[0]) ** -2
-    cone = mujoco.mjtCone(int(gpu.opt.cone))
-    dimension = CONTACT_PRESETS[spec["preset"]]
-    grasp = dimension is not None
-    if not np.isclose(ratio, 100 if grasp else 1) or not np.isfinite(solref).all():
-        raise RuntimeError("GPU solver readback differs from the preset")
-    if grasp and (cone != mujoco.mjtCone.mjCONE_ELLIPTIC or not np.all(condim == dimension)):
-        raise RuntimeError("GPU grasp cone or contact dimension differs from the preset")
-    if spec["preset"] == "grasp-sliding":
-        actual_hz = spec["physics_hz"] * runtime.cfg.num_substeps
-        if actual_hz < SLIDING_MIN_SOLVER_HZ or not np.isclose(timeconst, 2 / actual_hz):
-            raise RuntimeError("GPU grasp-sliding requires at least 480 Hz and twice the actual solver substep")
-    if (grasp or spec["default_contact_2dt"]) and not np.allclose(solref, [timeconst, 1]):
-        raise RuntimeError("GPU solref differs from twice the actual solver substep")
-    return dict(device=str(runtime.model.device), colliders=len(mapped), paths=labels,
-                cone=cone.name, impratio=ratio, condim=np.unique(condim).tolist(),
-                solref=np.unique(solref, axis=0).tolist())
-
-
 def robot_targets(view, spec, mapping, source, controls, *, solver_model=None, servo_evidence=None,
                   body_labels=(), read_poses=None, online=None):
     import numpy as np
@@ -238,6 +195,10 @@ def replay(compiled, output, controls, render_from=None, *, online=None, diagnos
         raise ValueError("A fixed vessel trajectory may only be used for a short diagnostic")
     if os.environ.get("PXR_WORK_THREAD_LIMIT") != "1":
         raise Blocked("PXR_WORK_THREAD_LIMIT must be 1")
+    for module in ("mujoco", "mujoco_warp"):
+        if sys.modules.get(module) is not None:
+            raise RuntimeError(f"Unexpected physics dependency already loaded: {module}")
+        sys.modules[module] = None
     from isaacsim import SimulationApp
 
     print("PXR_WORK_THREAD_LIMIT=1; starting Kit with physics CUDA device index 0", flush=True)
@@ -253,7 +214,8 @@ def replay(compiled, output, controls, render_from=None, *, online=None, diagnos
     import carb
     import newton
     from isaacsim.core.simulation_manager import SimulationManager as sim
-    from isaacsim.core.simulation_manager.impl.mjc_scene import NewtonMjcScene
+    from isaacsim.core.simulation_manager.impl.xpbd_scene import NewtonXpbdScene
+    from isaacsim.physics.newton.impl import XPBDSolverConfig
     import numpy as np
     import omni.physics.tensors as tensors
     import omni.timeline
@@ -281,31 +243,14 @@ def replay(compiled, output, controls, render_from=None, *, online=None, diagnos
         restore_initial_state(stage, compiled / "source" / spec["initial_state"], mapping)
     dt = 1 / spec["physics_hz"]
     substeps = solver_substeps(spec)
-    from .contract import contact_time_constant
-    timeconst = contact_time_constant(spec)
-    dimension = CONTACT_PRESETS[spec["preset"]]
-    grasp = dimension is not None
-    override = grasp or spec["default_contact_2dt"]
-    instance_collisions = [str(prim.GetPath()) for prim in
-                           collision_prims(stage, Usd, UsdGeom, UsdPhysics, False)
-                           if prim.IsInstanceProxy()]
-    expected = []
-    for prim in collision_prims(stage, Usd, UsdGeom, UsdPhysics, override):
-        expected.append(str(prim.GetPath()))
-        if grasp:
-            prim.CreateAttribute("mjc:condim", Sdf.ValueTypeNames.Int).Set(dimension)
-        if override:
-            for name, value in (("kd", 2 / timeconst), ("ke", (1 / timeconst) ** 2)):
-                prim.CreateAttribute(f"newton:contact_{name}", Sdf.ValueTypeNames.Float).Set(value)
+    from .native_contacts import contact_rows
+    expected = list(collision_prims(stage, Usd, UsdGeom, UsdPhysics, False))
     scenes = [prim for prim in stage.Traverse() if prim.IsA(UsdPhysics.Scene)]
     if len(scenes) != 1:
         raise ValueError("Declare exactly one USD physics scene")
-    scene = NewtonMjcScene(scenes[0])
+    scene = NewtonXpbdScene(scenes[0])
+    scenes[0].CreateAttribute("newton:timeStepsPerSecond", Sdf.ValueTypeNames.Int).Set(spec["physics_hz"])
     scene.set_dt(dt)
-    scene.set_solver("newton")
-    scene.set_integrator("implicitfast")
-    scene.set_iterations(100)
-    scene.set_tolerance(1e-8)
     for _ in range(5):
         app.update()
     print("SCENE_WARMUP_UPDATES=5; setting Newton device cuda:0", flush=True)
@@ -314,80 +259,27 @@ def replay(compiled, output, controls, render_from=None, *, online=None, diagnos
     # The Python readback hook needs one call per CUDA solver step.
     runtime.cfg.use_cuda_graph = False
     runtime.cfg.num_substeps = substeps
-    if spec.get("contact_generation")=="solver_native":
-        runtime.cfg.solver_cfg.use_mujoco_contacts = True
-    runtime.cfg.solver_cfg.nconmax = spec["nconmax"]
-    runtime.cfg.solver_cfg.njmax = 4 * spec["nconmax"]
-    runtime.cfg.solver_cfg.impratio = 100.0 if grasp else 1.0
-    if grasp:
-        runtime.cfg.solver_cfg.cone = "elliptic"
-    initialize = runtime.initialize_newton
-
-    def initialize_with_contacts(device):
-        initialize(device)
-        if not runtime.initialized or runtime.model is None:
-            return
-        capacity = int(runtime.solver.mjw_data.naconmax)
-        sorted_contacts = spec.get("contact_generation") in ("newton_sorted", "newton_ordered_transfer")
-        if runtime.contacts.rigid_contact_max < capacity or sorted_contacts:
-            pipeline = newton.CollisionPipeline(runtime.model, broad_phase="explicit",
-                        rigid_contact_max=max(runtime.contacts.rigid_contact_max,capacity), deterministic=sorted_contacts)
-            runtime.contacts = runtime.model.contacts(collision_pipeline=pipeline)
-        if spec.get("contact_generation") == "newton_ordered_transfer":
-            from .contact_transfer import install
-            install(runtime.solver)
-
-    # Kit may rebuild the model when attaching the stage during timeline playback.
-    runtime.initialize_newton = initialize_with_contacts
+    runtime.cfg.solver_cfg = XPBDSolverConfig(iterations=16)
     welds = None
-    weld_specs = path_map.get("fixed_welds", [])
-    if weld_specs:
-        from .breakable_welds import BreakableWelds
-
-        build_solver = runtime._get_solver
-
-        def build_with_welds(model, config):
-            nonlocal welds
-            solver = build_solver(model, config)
-            welds = BreakableWelds(solver, weld_specs, solver_dt=dt / runtime.cfg.num_substeps,
-                                  meters_per_unit=UsdGeom.GetStageMetersPerUnit(stage),
-                                  kilograms_per_unit=UsdPhysics.GetStageKilogramsPerUnit(stage))
-            welds.install()
-            return solver
-
-        runtime._get_solver = build_with_welds
+    if path_map.get("fixed_welds"):
+        raise Blocked("Breakable welds need a native Newton constraint implementation")
+    for robot in spec["robots"]:
+        if robot.get("joint_mechanics") or robot.get("gravity_compensation_dofs"):
+            raise Blocked("This articulation requires coupled joints or gravity feedforward")
     omni.timeline.get_timeline_interface().play()
     app.update()
     if not runtime.initialized:
         raise RuntimeError("Newton could not initialize during timeline playback")
-    if weld_specs and welds is None:
-        raise RuntimeError("Newton did not initialize the compiled weld constraints")
-    if runtime.cfg.num_substeps != substeps or not np.isclose(sim.get_physics_dt(), dt):
-        raise RuntimeError("Runtime step size differs from the compiled task")
-    readback = solver_readback(runtime, expected, spec, timeconst)
-    from .replay_runtime import check_joint_mechanics, clock_advanced
-    if spec.get("contact_generation")=="solver_native":
-        if not runtime.solver._use_mujoco_contacts:
-            raise RuntimeError("Requested solver-native contact generator is inactive")
-        readback["contact_generation"] = "Newton SolverMuJoCo native GPU contacts"
-    elif spec.get("contact_generation") in ("newton_sorted", "newton_ordered_transfer"):
-        if runtime.solver._use_mujoco_contacts or not runtime.model._collision_pipeline.deterministic:
-            raise RuntimeError("Requested sorted Newton contact generation is inactive")
-        readback["contact_generation"] = "Newton deterministic contact ordering"
-        if spec["contact_generation"] == "newton_ordered_transfer":
-            readback["ordered_transfer"] = runtime.solver._r2s_transfer_readback
-    for robot in spec["robots"]:
-        if robot.get("joint_mechanics"):
-            readback.setdefault("joint_mechanics",{})[robot["path"]]=check_joint_mechanics(runtime.solver,robot)
-    readback.update(instance_proxy_paths=instance_collisions, preset=spec["preset"],
-                    solver_dt_s=dt / substeps, stage_cuda_graph=runtime.cfg.use_cuda_graph)
+    if not isinstance(runtime.solver, newton.solvers.SolverXPBD) or not runtime.model.device.is_cuda:
+        raise RuntimeError("Newton XPBD on CUDA is required")
+    if runtime.cfg.num_substeps != substeps or not np.isclose(runtime.sim_dt, dt):
+        raise RuntimeError(f"Physics clock {sim.get_physics_dt()}, native {runtime.sim_dt}, expected {dt}; substeps {runtime.cfg.num_substeps}, expected {substeps}")
+    capacity = contact_capacity = runtime.contacts.rigid_contact_max
+    shape_names = list(runtime.model.shape_label)
+    shape_bodies = runtime.model.shape_body.numpy()
+    readback = dict(device=str(runtime.model.device), colliders=len(expected), backend="newton-xpbd",
+                    contact_generation="Newton collision pipeline", solver_dt_s=dt/substeps)
     print("GPU_SOLVER_READBACK=" + json.dumps(readback, sort_keys=True), flush=True)
-    data = runtime.solver.mjw_data
-    capacity = int(data.naconmax)
-    contact_capacity = runtime.contacts.rigid_contact_max
-    if contact_capacity < capacity:
-        raise RuntimeError(f"GPU collision buffer has {contact_capacity} slots, solver requires {capacity}")
-    print(f"GPU_CONTACT_CAPACITY solver={capacity} collision={contact_capacity}", flush=True)
     view = tensors.create_simulation_view("warp", stage_id=-1, backend="newton")
     view.set_subspace_roots("/")
     paths = [mapping.get(path, path) for path in spec["objects"].values()]
@@ -396,7 +288,7 @@ def replay(compiled, output, controls, render_from=None, *, online=None, diagnos
     servo_evidence = {}
     online_options = {"online": online} if online is not None else {}
     apply, joints, commands = robot_targets(view, spec, mapping, compiled / "source", controls,
-                                            solver_model=runtime.solver.mj_model,servo_evidence=servo_evidence,
+                                            servo_evidence=servo_evidence,
                                             body_labels=list(map(str,runtime.model.body_label)),
                                             read_poses=lambda:runtime.state_0.body_q.numpy(), **online_options)
     if spec["evidence"].get("record_all_bodies") and any("initial" in robot for robot in spec["robots"]):
@@ -425,8 +317,7 @@ def replay(compiled, output, controls, render_from=None, *, online=None, diagnos
         return poses, velocities, q, qd, np.asarray(contacts)
 
     def state():
-        return np.concatenate([getattr(data, name).numpy().ravel()
-                               for name in ("qpos", "qvel", "time")])
+        return np.concatenate((runtime.state_0.body_q.numpy().ravel(), runtime.state_0.body_qd.numpy().ravel()))
 
     camera_tracks = {}
     if evidence.get("camera_trajectory"):
@@ -518,8 +409,7 @@ def replay(compiled, output, controls, render_from=None, *, online=None, diagnos
     peak, penetration, samples_read = 0, 0.0, 0
     worst_contact = {}
     first_excess_contact = {}
-    geom_shapes = runtime.solver.mjc_geom_to_newton_shape.numpy().reshape(-1)
-    shape_names = runtime.model.shape_label
+    geom_shapes = np.arange(len(shape_names))
     from .asset_contacts import AssetContacts
     authored = compiled / "source" / "asset-specs.json"
     asset_contacts = AssetContacts(read_json(authored), mapping, shape_names, geom_shapes) if authored.is_file() else None
@@ -534,21 +424,17 @@ def replay(compiled, output, controls, render_from=None, *, online=None, diagnos
         solver_step(*args, **kwargs)
         wp.synchronize_device("cuda:0")
         solver_timings.append(1000 * (perf_counter() - start))
-        count = int(data.nacon.numpy()[0])
-        if count < 0:
-            raise RuntimeError(f"Invalid GPU contact count {count}")
-        peak = max(peak, count)
-        dist = data.contact.dist.numpy()[:min(count, capacity)]
-        if not np.isfinite(dist).all() or not np.isfinite(state()).all():
+        pairs, dist = contact_rows(args[3], shape_bodies, args[0].body_q.numpy())
+        peak = max(peak, len(dist))
+        if not np.isfinite(dist).all() or not np.isfinite(args[1].body_q.numpy()).all():
             raise RuntimeError(f"Non-finite GPU state at solver substep {samples_read}")
-        if asset_contacts is not None and count:
-            pairs = data.contact.geom.numpy()[:len(dist)]
+        if asset_contacts is not None and len(dist):
             asset_contacts.add(samples_read - spec["settle_steps"]*substeps, pairs, dist)
         depth = -float(dist.min(initial=0))
         if depth > penetration:
             penetration = depth
             row = int(dist.argmin())
-            pair = data.contact.geom.numpy()[row]
+            pair = pairs[row]
             labels = []
             for geom in pair:
                 shape = int(geom_shapes[geom]) if 0 <= geom < len(geom_shapes) else -1
@@ -623,21 +509,19 @@ def replay(compiled, output, controls, render_from=None, *, online=None, diagnos
                 commands[index] = action
             apply(index)
         wp.synchronize_device("cuda:0")
-        previous_time = data.time.numpy()[0]
+        previous_step = runtime.simulation_step_count
         previous_samples = samples_read
         start = perf_counter()
         try:
-            sim.step()
+            runtime.step_sim(dt)
         except RuntimeError:
             checkpoint(step-1)
             raise
         wp.synchronize_device("cuda:0")
         timings.append(1000 * (perf_counter() - start))
-        current_time = data.time.numpy()[0]
-        if samples_read - previous_samples != substeps or not clock_advanced(previous_time,current_time,dt,substeps):
+        if samples_read - previous_samples != substeps or runtime.simulation_step_count != previous_step + 1:
             checkpoint(step-1)
             raise RuntimeError(f"Newton did not advance by {dt} s at physics step {step}. "
-                               f"Solver clock {float(previous_time)} to {float(current_time)}. "
                                f"Observed {samples_read-previous_samples} of {substeps} solver substeps")
         row = samples()
         if not all(np.isfinite(array).all() for array in row):

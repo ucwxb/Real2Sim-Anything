@@ -1,0 +1,74 @@
+{
+  "verdict": "success",
+  "measured": {
+    "seed_ml": 129.984,
+    "max_bottle_lift_m": 0.13736017048358917,
+    "peak_bottle_tilt_deg": 111.31670824139465,
+    "terminal_tilt_deg": 0.001094816487515343,
+    "terminal_receiver_ml": 88.512,
+    "receiver_plane_crossings": {
+      "particles": 1666,
+      "inside_aperture": 1383,
+      "first_crossing_frame": 121,
+      "receiver_radius_m": 0.037076237024205566,
+      "median_radial_distance_m": 0.023471130681625416,
+      "median_offset_in_receiver_xy_m": [
+        0.00854054201804984,
+        0.021206419669201046
+      ]
+    },
+    "min_pre_lift_bottle_fraction": 0.9709502708025604,
+    "first_receiver_frame": 214,
+    "terminal_compartments_ml": {
+      "bottle": 19.776,
+      "receiver": 88.512,
+      "spill": 21.696,
+      "elsewhere": 0.0
+    },
+    "passed": true,
+    "lowest_lip_alignment": [
+      {
+        "frame": 247,
+        "drop_to_aperture_plane_m": 0.07190108657092756,
+        "plumb_distance_to_center_m": 0.040700814687425965,
+        "aperture_radius_m": 0.037076237024205566
+      }
+    ],
+    "static_lip_capacity": {
+      "peak_tilt_frame": 247,
+      "capacity_at_peak_ml": 0.2367329430294886,
+      "frames_below_initial_volume": 58
+    },
+    "particle_spacing": {
+      "seed_spacing_m": 0.004,
+      "samples": [
+        {
+          "frame": 0,
+          "median_m": 0.003999993205070496,
+          "fraction_below_tenth_spacing": 0.0
+        },
+        {
+          "frame": 126,
+          "median_m": 0.003368481223007825,
+          "fraction_below_tenth_spacing": 0.0
+        },
+        {
+          "frame": 176,
+          "median_m": 0.0033047768402998676,
+          "fraction_below_tenth_spacing": 0.0
+        },
+        {
+          "frame": 247,
+          "median_m": 0.0033447225693299266,
+          "fraction_below_tenth_spacing": 0.0
+        },
+        {
+          "frame": 351,
+          "median_m": 0.0033798593096781913,
+          "fraction_below_tenth_spacing": 0.0
+        }
+      ],
+      "passed": true
+    }
+  }
+}

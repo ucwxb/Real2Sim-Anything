@@ -80,6 +80,11 @@ class Pipeline:
             raise Blocked(f"Newton returned {status}. See {log}")
         return out
 
+    def replay_recorded(self, delivery, *, device="cpu", frames=None):
+        """Run a recorded joint-space delivery with Steel and the Newton sensor cameras."""
+        from r2s_newton.steel_replay import replay
+        return replay(Path(delivery) / "solution", self.directory / "replay", device, frames)
+
     def score(self, compiled, evidence, verifier):
         from r2s_newton.verify import evaluate_compiled
         out = self.directory / "grade"

@@ -44,7 +44,11 @@ def load(root, name):
     with np.load(trajectory, allow_pickle=False) as t:
         q = t["observation.joint_position"]
         grip = t["observation.gripper_position"].reshape(-1, 1)
-        command = t["action_dict.gripper_position"].reshape(-1) if "action_dict.gripper_position" in t else None
+        # During a hold, gripper_position can echo the loaded encoder while
+        # target_gripper_position retains the hardware command.
+        command_key = next((key for key in ("action_dict.target_gripper_position",
+                                            "action_dict.gripper_position") if key in t), None)
+        command = t[command_key].reshape(-1) if command_key else None
         times = t["timestamp_s_nominal"]
     if q.shape != (n, 7) or grip.shape != (n, 1) or not all(np.isfinite(a).all() for a in [q, grip, times]):
         raise ValueError("Missing finite measured Franka joints or gripper positions")
@@ -61,7 +65,7 @@ def load(root, name):
         width=w,
         height=h,
         motion=dict(targets=np.column_stack([q, grip]), times=times),
-        gripper_action=command, trajectory_sha256=trajectory_sha,
+        gripper_action=command, gripper_action_key=command_key, trajectory_sha256=trajectory_sha,
         reference="DROID RLDS measured arm joints and gripper encoders, original gripper actions when available",
         gripper_mapping="Franka Panda and Robotiq 2F-85, normalized closure mapped to finger_joint",
     )
@@ -84,7 +88,7 @@ def targets(source, scale, *, response=None):
             effective=actuator_closure(command,q[0,-1],source["fps"],response)[1:]
         q[1:,-1],fit = driver_from_width(effective,scale)
         q[0,-1] = driver_from_width(q[:1,-1],1.)[0][0]
-        fit.update(gripper_control_source="action_dict.gripper_position",
+        fit.update(gripper_control_source=source.get("gripper_action_key", "action_dict.gripper_position"),
                    initial_gripper_source="observation.gripper_position[0]",
                    interval_action="action[t] drives video frames t to t+1",
                    source_trajectory_sha256=source["trajectory_sha256"])

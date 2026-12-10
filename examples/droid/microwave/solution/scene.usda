@@ -89,8 +89,21 @@ def Xform "World"
             double3 xformOp:translate = (0.6254, 0.4218, 0.1442)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
+            # The revolute constraint supplies the bearing reaction. Its pivot and
+            # the two fixed mounting tabs share space with the rotating hardware.
+            over "Moving" (
+                prepend apiSchemas = ["PhysicsFilteredPairsAPI"]
+            )
+            {
+                rel physics:filteredPairs = [
+                    </World/Assets/microwave_body/part_38>,
+                    </World/Assets/microwave_body/part_39>
+                ]
+            }
+
             over "Hinge"
             {
+                bool physics:collisionEnabled = 0
                 point3f physics:localPos0 = (0, 0, 0)
                 point3f physics:localPos1 = (0, 0, 0)
                 quatf physics:localRot0 = (0.70710677, 0, -0.70710677, 0)

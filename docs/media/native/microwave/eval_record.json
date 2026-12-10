@@ -1,0 +1,15 @@
+{
+  "verdict": "success",
+  "checks": {
+    "gripper_contact_during_push": true,
+    "push_angle_in_window": true,
+    "seated_through_release": true
+  },
+  "peak_gripper_force_n": 167.75082397460938,
+  "angle_deg": {
+    "0": 0.0,
+    "107": 20.726443654610826,
+    "138": 50.28363801377884,
+    "169": 50.28363801377884
+  }
+}

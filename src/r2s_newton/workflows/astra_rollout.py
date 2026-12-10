@@ -111,7 +111,7 @@ def current_controller(root, solution):
         return (bool(robot.get("gravity_compensation_dofs")) and bool(robot.get("joint_mechanics"))
                 and (solution/"wrist-calibration.json").is_file()
                 and fit.is_file() and read(fit).get("width_mapping")=="inverse collision-face gap"
-                and read(fit).get("gripper_control_source") in ("action_dict.gripper_position","observation.gripper_position"))
+                and read(fit).get("gripper_control_source") in ("action_dict.gripper_position","action_dict.target_gripper_position","observation.gripper_position"))
     return True
 
 

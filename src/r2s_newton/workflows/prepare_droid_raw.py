@@ -4,6 +4,7 @@ from r2s_newton.contract import file_digest as sha
 import json
 import shutil
 import subprocess
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 import cv2
@@ -38,9 +39,11 @@ def prepare(raw, root, instruction, provenance):
     root.mkdir(parents=True,exist_ok=True)
     input_fingerprint = {"uuid":metadata["uuid"],"provenance":provenance,"instruction":instruction,"frames":frames}
     if (root/"source.json").is_file():
-        if read(root/"source.json")["raw_release"]!=input_fingerprint:
+        existing = read(root/"source.json")
+        if existing["raw_release"]!=input_fingerprint:
             raise ValueError("Existing DROID source uses different raw release files")
-        return
+        if existing.get("raw_trajectory_schema") == 2:
+            return
     with h5py.File(hdf) as data:
         trajectories = {
             key:np.asarray(data[path][:frames],dtype=np.float64).reshape(frames,-1)
@@ -50,11 +53,17 @@ def prepare(raw, root, instruction, provenance):
                              "action_dict.joint_position":"action/joint_position",
                              "action_dict.gripper_position":"action/gripper_position"}.items()
         }
+        if "action/target_gripper_position" in data:
+            trajectories["action_dict.target_gripper_position"] = np.asarray(
+                data["action/target_gripper_position"][:frames], dtype=np.float64).reshape(frames, 1)
     if not all(np.isfinite(value).all() for value in trajectories.values()):
         raise ValueError("Raw DROID controls are not finite")
     trajectories.update(frame_index=np.arange(frames),timestamp_s_nominal=np.arange(frames)/15)
     trajectory = root/"trajectory.npz"
-    np.savez_compressed(trajectory,**trajectories)
+    with TemporaryDirectory(dir=root) as staging:
+        generated = Path(staging) / trajectory.name
+        np.savez_compressed(generated, **trajectories)
+        generated.replace(trajectory)
     folder = root/"raw-calibration"
     folder.mkdir(exist_ok=True)
     for file in (metadata_path,hdf):
@@ -76,7 +85,7 @@ def prepare(raw, root, instruction, provenance):
         temporary.replace(root/(view+".mp4"))
     recording = metadata["lab"]+"/"+metadata["hdf5_path"]
     provider.save(root/"source.json",{"instruction":instruction,"instructions":[instruction],"frames":frames,
-        "dataset":"gs://gresearch/robotics/droid_raw/1.0.1","raw_release":input_fingerprint,
+        "dataset":"gs://gresearch/robotics/droid_raw/1.0.1","raw_release":input_fingerprint,"raw_trajectory_schema":2,
         "episode_metadata/file_path":["gs://xembodiment_data/r2d2/r2d2-data-full/"+recording],
         "trajectory":{"sha256":sha(trajectory)},"timebase":{"video_fps":15,"raw_camera_decoded_frames":counts,
         "raw_trajectory_frames":recorded}})

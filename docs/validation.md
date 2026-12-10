@@ -26,10 +26,14 @@ The vision pipeline labels and tiles sampled frames from each view. Writing resi
 
 NVIDIA Nanolize’s token counter at commit `3a1e7f5f28dba0543f3b73a80cf280a6477e3782` measured the extracted `sheet` function at **291 source tokens before and 257 after**. This measurement applies to the function’s source text. The request images stayed byte-identical in the evaluated cases. [Nanolize](https://nvlabs.github.io/nanolize/)
 
-## Unified Newton pipeline
+## Earlier runtime measurements
 
-The host workflows now share the Newton package. Harbor export copies the runtime modules into the task and checks their fingerprint. The standalone MuJoCo replay and its verifier have been removed. The rigid-body replay uses Newton’s SolverMuJoCo GPU backend, including coupled gripper joints and contact-force measurements. The arm controller calls inverse dynamics for gravity compensation. Recorded-source adapters use MuJoCo for forward kinematics.
+The host workflows now share the Newton package. Harbor export copies the runtime modules into the task and checks their fingerprint. The standalone MuJoCo replay and its verifier have been removed. That release used Newton’s SolverMuJoCo GPU backend, including coupled gripper joints and contact-force measurements. The arm controller calls inverse dynamics for gravity compensation. Recorded-source adapters use MuJoCo for forward kinematics.
 
 Using Nanolize’s pinned tokenizer, the Python source shipped in the API and implementation packages went from 307,915 to 304,366 tokens, including the worker-name compatibility shim. These counts compare the public packages with commit `1adf6b2` and exclude tests, documentation and robot assets. They measure source size. Model API billing is recorded per request.
 
 A fresh default-RTX ball-drop replay completed 160 Newton steps on an RTX 4090 and scored 1. The asset release passed its joint-tree, file-checksum, mesh and COLLADA texture checks after extraction.
+
+## Recorded DROID demos
+
+The microwave and transparent-bottle demos run on Newton Steel with Newton SensorCamera. Both passed their original task verifiers in a Python environment without the MuJoCo or MuJoCo Warp packages. The [measured replay results](../README.md#measured-replay-results) link the full videos and score records.

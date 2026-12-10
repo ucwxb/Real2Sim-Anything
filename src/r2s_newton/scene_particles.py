@@ -330,7 +330,7 @@ class ParticleScene:
                 solver.project_outside(next_state,next_state,particle_dt,gap=4*record["parameters"]["particle_spacing_m"])
             states.reverse()
         if self.step_index==2:
-            self.wp.synchronize_device("cuda:0")
+            self.wp.synchronize_device(runtime.model.device)
             print("PARTICLE_FIRST_STEP_FINITE",flush=True)
 
     def sample(self, runtime, step=None):

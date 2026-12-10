@@ -20,3 +20,9 @@ ENV NVIDIA_DRIVER_CAPABILITIES=compute,graphics,utility \
     ISAACSIM_VERSION=6.0.1
 
 ENTRYPOINT []
+
+# In Isaac Sim 6.0.1 the stage importer requests MuJoCo attributes even for XPBD.
+RUN set -eu; \
+    stage=/isaac-sim/exts/isaacsim.physics.newton/isaacsim/physics/newton/impl/newton_stage.py; \
+    grep -Fq '[SchemaResolverNewton(), SchemaResolverMjc(), SchemaResolverPhysx()]' "$stage"; \
+    sed -i 's/\[SchemaResolverNewton(), SchemaResolverMjc(), SchemaResolverPhysx()\]/[SchemaResolverNewton(), SchemaResolverPhysx()]/' "$stage"

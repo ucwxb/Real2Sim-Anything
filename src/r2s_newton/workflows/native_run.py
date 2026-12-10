@@ -341,7 +341,7 @@ def run_scene(batch, scene, *, resume_queued=False, resume_blocked=False, rounds
                     or not (folder/"solution/wrist-calibration.json").is_file()
                     or not droid_fit.is_file() or read(droid_fit).get("width_mapping")!="inverse collision-face gap"
                     or (source.get("gripper_action") is not None and
-                        read(droid_fit).get("gripper_control_source")!="action_dict.gripper_position"))
+                        read(droid_fit).get("gripper_control_source") not in ("action_dict.gripper_position", "action_dict.target_gripper_position")))
                 capacity=spec.get("nconmax",2048)
                 resize=(contact_budget(folder,capacity)>capacity
                         or refinement_substeps(folder)>spec.get("solver_substeps",1))
