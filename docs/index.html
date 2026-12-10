@@ -10,33 +10,47 @@
   <script defer src="project.js"></script>
 </head>
 <body>
-<main>
-  <header>
-    <h1><img src="images/logo.png" width="48" height="48" alt="">Real2Sim-Anything</h1>
-    <p>Build editable robot scenes from video, tune their physics in Newton, and export Harbor tasks to collect policy trajectories.</p>
-    <nav aria-label="Project links">
-      <a href="https://github.com/ucwxb/Real2Sim-Anything">GitHub</a>
-      <a href="https://github.com/ucwxb/Real2Sim-Anything#quickstart">Quickstart</a>
-      <a href="https://github.com/ucwxb/Real2Sim-Anything/blob/main/docs/usage.md">Python API</a>
-    </nav>
-  </header>
-
+<header class="masthead" id="top">
+  <nav class="wrap topbar" aria-label="Project navigation">
+    <a class="brand" href="#top"><img src="images/logo.png" width="34" height="30" alt="">Real2Sim-Anything</a>
+    <div><a href="#replays">Replays</a><a href="#pipeline">Method</a><a href="https://github.com/ucwxb/Real2Sim-Anything">GitHub ↗</a></div>
+  </nav>
+  <div class="wrap hero">
+    <div class="intro">
+      <h1>Real2Sim-<span>Anything</span></h1>
+      <p>Reconstruct robot scenes from video, refine their physics in Newton, and collect policy trajectories in Harbor.</p>
+      <div class="actions"><a class="primary" href="#replays">Watch replays ↓</a><a href="https://github.com/ucwxb/Real2Sim-Anything#quickstart">Quickstart ↗</a></div>
+    </div>
+    <figure class="hero-figure">
+      <div class="comparison">
+        <img src="media/stills/pepper-newton.jpg" width="640" height="360" alt="Newton reconstruction of the pepper transfer">
+        <img class="capture" src="media/stills/pepper-real.jpg" width="640" height="360" alt="DROID recording at the same camera pose and time">
+        <span class="frame-label real">Real capture</span><span class="frame-label sim">Newton RTX</span>
+        <span class="divider" aria-hidden="true"><b>‹ ›</b></span>
+        <input id="wipe" type="range" min="0" max="100" value="52" aria-label="Percentage of the real capture visible">
+      </div>
+      <figcaption>Drag to compare the same instant in the pepper transfer.</figcaption>
+    </figure>
+  </div>
+</header>
+<main class="wrap">
   <section id="replays" aria-labelledby="replay-title">
     <div class="section-head">
-      <h2 id="replay-title">Replays</h2>
+      <h2 id="replay-title">Scene replays</h2>
       <select id="scene" aria-label="Choose a replay">
-        <optgroup label="DROID and Newton RTX">
-          <option value="pepper">Place a pepper in a bowl</option>
-          <option value="pen">Take a pen from a cup</option>
-        </optgroup>
-        <optgroup label="Newton SensorCamera">
-          <option value="microwave">Close a microwave door</option>
-          <option value="bottle">Pour from a bottle into a cup</option>
-        </optgroup>
-        <optgroup label="Model rollout">
-          <option value="policy">Pepper transfer with a policy</option>
-        </optgroup>
+        <option value="pepper">Place a pepper in a bowl</option>
+        <option value="pen">Take a pen from a cup</option>
+        <option value="microwave">Close a microwave door</option>
+        <option value="bottle">Pour from a bottle into a cup</option>
+        <option value="policy">Pepper transfer with a policy</option>
       </select>
+    </div>
+    <div class="filmstrip" role="group" aria-label="Choose a replay">
+      <button type="button" data-scene="pepper"><img src="media/stills/pepper-newton.jpg" width="64" height="42" alt=""><span>Pepper transfer</span></button>
+      <button type="button" data-scene="pen"><img src="media/stills/pen.jpg" width="64" height="42" alt=""><span>Pen retrieval</span></button>
+      <button type="button" data-scene="microwave"><img src="media/stills/microwave.jpg" width="64" height="42" alt=""><span>Microwave door</span></button>
+      <button type="button" data-scene="bottle"><img src="media/stills/bottle.jpg" width="64" height="42" alt=""><span>Bottle pour</span></button>
+      <button type="button" data-scene="policy"><img src="media/stills/policy.jpg" width="64" height="42" alt=""><span>Policy rollout</span></button>
     </div>
     <figure>
       <video id="clip" controls muted loop playsinline preload="metadata" width="1280" height="360"
@@ -55,9 +69,12 @@
     </details>
   </section>
 
-  <section id="pipeline" aria-labelledby="run-title">
-    <h2 id="run-title">Run the demos</h2>
-    <p>Install the project with the <a href="https://github.com/ucwxb/Real2Sim-Anything#quickstart">quickstart</a>, then replay either DROID recording locally.</p>
+  <section id="pipeline" aria-labelledby="method-title">
+    <div class="section-head"><h2 id="method-title">From capture to rollout</h2><a href="https://github.com/ucwxb/Real2Sim-Anything/blob/main/docs/usage.md">Python API ↗</a></div>
+    <a class="method-image" href="images/method.jpg"><img src="images/method.jpg" width="1500" height="620" loading="lazy" alt="Camera views become editable OpenUSD assets. A feedback loop compares and repairs each Newton replay. Harbor tasks run policies and score the resulting trajectories."></a>
+  </section>
+  <section id="run">
+    <div><h2>Run the demos</h2><p>Replay the microwave and transparent-bottle tasks locally.</p><a href="https://github.com/ucwxb/Real2Sim-Anything#quickstart">Installation guide ↗</a></div>
     <pre><code>python examples/droid/run.py microwave --out runs/microwave
 python examples/droid/run.py bottle --out runs/bottle</code></pre>
   </section>

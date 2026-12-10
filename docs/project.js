@@ -6,6 +6,14 @@ const joints = document.querySelector('#joints');
 const narrow = matchMedia('(max-width: 600px)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+const wipe = document.querySelector('#wipe');
+wipe.addEventListener('input', () => wipe.parentElement.style.setProperty('--split', wipe.value + '%'));
+const thumbnails = document.querySelectorAll('[data-scene]');
+thumbnails.forEach(button => button.addEventListener('click', () => {
+  scene.value = button.dataset.scene;
+  scene.dispatchEvent(new Event('change'));
+}));
+
 function selectedFromUrl() {
   const url = new URL(location.href);
   const hash = url.hash.slice(1);
@@ -16,6 +24,7 @@ function selectedFromUrl() {
 
 function showReplay(autoplay) {
   const name = scene.value;
+  thumbnails.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.scene === name)));
   const comparison = name === 'pepper' || name === 'pen';
   const stacked = comparison && narrow.matches;
   let src, caption, links;
