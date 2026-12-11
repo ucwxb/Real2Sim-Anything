@@ -69,12 +69,9 @@ Use `Pipeline.refine(config, rounds=10)` for API-guided scene adjustment. Use `P
 
 [Workflow and physics skills](.agents/skills/)
 
-## Related work
+## Citation
 
-[e2RUA: Evaluating and Evolving Vision-Language Robot-Use Agents](https://arxiv.org/abs/2612.10501)
-
-<details>
-<summary>BibTeX</summary>
+If you find Real2Sim-Anything useful in your research, please cite [e2RUA](https://arxiv.org/abs/2612.10501).
 
 ```bibtex
 @misc{zhang2026e2ruaevaluatingevolvingvisionlanguage,
@@ -90,7 +87,5 @@ Use `Pipeline.refine(config, rounds=10)` for API-guided scene adjustment. Use `P
   url={https://arxiv.org/abs/2612.10501},
 }
 ```
-
-</details>
 
 Project code is licensed under [Apache 2.0](LICENSE). Robot assets and [SpatialRT](docs/spatialrt/LICENSE) retain their upstream licenses.
