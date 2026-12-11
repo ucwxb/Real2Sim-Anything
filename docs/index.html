@@ -6,8 +6,8 @@
   <meta name="description" content="Reconstruct robot scenes from video and replay the recorded interaction in Newton.">
   <title>Real2Sim-Anything</title>
   <link rel="icon" href="images/logo.png">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="project.js"></script>
+  <link rel="stylesheet" href="style.css?v=views2">
+  <script defer src="project.js?v=views2"></script>
 </head>
 <body>
 <header class="masthead" id="top">
@@ -47,16 +47,19 @@
     <div class="filmstrip" role="group" aria-label="Choose a replay">
       <button type="button" data-scene="pepper"><img src="media/stills/pepper-newton.jpg" width="64" height="42" alt=""><span>Pepper transfer</span></button>
       <button type="button" data-scene="pen"><img src="media/stills/pen.jpg" width="64" height="42" alt=""><span>Pen retrieval</span></button>
-      <button type="button" data-scene="microwave"><img src="media/stills/microwave.jpg" width="64" height="42" alt=""><span>Microwave door</span></button>
+      <button type="button" data-scene="microwave"><img src="media/stills/microwave.jpg?v=rtx" width="64" height="42" alt=""><span>Microwave door</span></button>
       <button type="button" data-scene="bottle"><img src="media/stills/bottle.jpg" width="64" height="42" alt=""><span>Bottle pour</span></button>
     </div>
-    <figure>
-      <video id="clip" controls muted loop playsinline preload="metadata" width="1280" height="540"
-             src="media/pepper-multiview.mp4" aria-label="Place a pepper in a bowl"></video>
-      <figcaption>
-        <span id="caption">Left: DROID recording. Right: Newton RTX. Main: exterior 1. Below: exterior 2 and wrist.</span>
-      </figcaption>
-    </figure>
+    <h3 class="view-heading">Single view <span id="main-camera">Exterior 1</span></h3>
+    <div class="view-legend"><span>Real capture</span><span>Newton RTX</span></div>
+    <video id="clip" controls muted loop playsinline preload="auto" width="1280" height="360"
+           src="media/pepper-multiview.mp4" aria-label="Pepper transfer, exterior 1"></video>
+    <h3 class="view-heading parallel-heading">Synchronized views</h3>
+    <div class="camera-grid">
+      <figure><figcaption>Exterior 1</figcaption><canvas data-camera="exterior1" width="640" height="180" aria-label="Exterior 1, real capture on the left and Newton RTX on the right"></canvas></figure>
+      <figure><figcaption>Exterior 2</figcaption><canvas data-camera="exterior2" width="640" height="180" aria-label="Exterior 2, real capture on the left and Newton RTX on the right"></canvas></figure>
+      <figure><figcaption>Wrist</figcaption><canvas data-camera="wrist" width="640" height="180" aria-label="Wrist, real capture on the left and Newton RTX on the right"></canvas></figure>
+    </div>
   </section>
 
   <section id="pipeline" aria-labelledby="method-title">

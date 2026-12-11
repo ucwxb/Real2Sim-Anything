@@ -82,19 +82,54 @@ function selectedFromUrl() {
   return [...scene.options].some(option => option.value === requested) ? requested : 'pepper';
 }
 
+// Real views occupy the left half of each movie, simulated views the right.
+// Within each half, the primary camera sits above the two auxiliary cameras.
+const replayCameras = {
+  pepper: ['exterior1', 'exterior2', 'wrist'],
+  pen: ['wrist', 'exterior1', 'exterior2'],
+  microwave: ['exterior1', 'exterior2', 'wrist'],
+  bottle: ['exterior2', 'exterior1', 'wrist']
+};
+const cameraPanels = [...document.querySelectorAll('[data-camera]')];
+function paintReplayViews() {
+  if (video.readyState < 2) return;
+  const order = replayCameras[scene.value];
+  const half = video.videoWidth / 2;
+  const top = video.videoHeight * 2 / 3;
+  for (const panel of cameraPanels) {
+    const slot = order.indexOf(panel.dataset.camera);
+    const width = slot === 0 ? half : half / 2;
+    const height = slot === 0 ? top : top / 2;
+    const x = slot === 2 ? width : 0;
+    const y = slot === 0 ? 0 : top;
+    const ctx = panel.getContext('2d');
+    for (let side = 0; side < 2; side++) {
+      ctx.drawImage(video, side * half + x, y, width, height,
+        side * panel.width / 2, 0, panel.width / 2, panel.height);
+    }
+  }
+}
+video.addEventListener('loadeddata', paintReplayViews);
+video.addEventListener('seeked', paintReplayViews);
+if (video.requestVideoFrameCallback) {
+  const drawFrame = () => { paintReplayViews(); video.requestVideoFrameCallback(drawFrame); };
+  video.requestVideoFrameCallback(drawFrame);
+} else {
+  video.addEventListener('timeupdate', paintReplayViews);
+}
+
 function showReplay(autoplay) {
   const name = scene.value;
   thumbnails.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.scene === name)));
   const src = 'media/' + name + '-multiview.mp4';
-  if (video.getAttribute('src') !== src) video.src = src;
-  video.setAttribute('aria-label', scene.selectedOptions[0].text);
-  const views = {
-    pepper: 'Main: exterior 1. Below: exterior 2 and wrist.',
-    pen: 'Main: wrist. Below: exterior 1 and exterior 2.',
-    microwave: 'Main: exterior 1. Below: exterior 2 and wrist.',
-    bottle: 'Main: exterior 2. Below: exterior 1 and wrist.'
-  };
-  document.querySelector('#caption').textContent = 'Left: DROID recording. Right: Newton RTX. ' + views[name];
+  if (video.getAttribute('src') !== src) {
+    for (const panel of cameraPanels) panel.getContext('2d').clearRect(0, 0, panel.width, panel.height);
+    video.src = src;
+  }
+  const primaryPanel = cameraPanels.find(panel => panel.dataset.camera === replayCameras[name][0]);
+  const camera = primaryPanel.closest('figure').querySelector('figcaption').textContent;
+  document.querySelector('#main-camera').textContent = camera;
+  video.setAttribute('aria-label', scene.selectedOptions[0].text + ', ' + camera);
   if (autoplay && !reducedMotion.matches) video.play().catch(() => {});
 }
 
