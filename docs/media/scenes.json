@@ -30,6 +30,17 @@
       "exterior_1_left": "ed4d2bff3f8ef57e8abd7f468f8f900c35e78ca9eef418d24197335faebdd400",
       "exterior_2_left": "14db09f34961c3b299d76401ab1dd3d4e7940a9eb8dcfdd1ad614271ddd7bfbd",
       "wrist_left": "52139583f982f5ccdd5a3bc856594c1233e8932aab2c415e94fd550a2712c519"
+    },
+    "gallery_replay": {
+      "file": "pepper-renderers.mp4",
+      "sha256": "ac8e0ff20ea7974ce2c6b943839a11bb1a76a3a4829f24546534b5d2de842111",
+      "renderers": [
+        "rtx",
+        "spatialrt"
+      ],
+      "render_trajectory_sha256": "8b290b70d5e3ce1fea7ba64c060833bee48b4c8babf1815841cda8a260ea7380",
+      "frames": 125,
+      "fps": 15
     }
   },
   {
@@ -63,6 +74,17 @@
       "exterior_1_left": "e139605e35576c6e849493e944bbe24b476bbd759c609d3cc95f0b38596e09bd",
       "exterior_2_left": "e729b92229b34762320313d1594eb72c681406be660c548feaacddb4e3c2caf0",
       "wrist_left": "d634ebab49fe8d14bbad08d4b6d9ab7212f253cf51338c1c7e2e1021c4ebd7f9"
+    },
+    "gallery_replay": {
+      "file": "pen-renderers.mp4",
+      "sha256": "b7c530bc53ced53ad6e57fb32ae0363e885a7a7e52b3495a2892421a0245890c",
+      "renderers": [
+        "rtx",
+        "spatialrt"
+      ],
+      "render_trajectory_sha256": "a7d9dee8c95a7f7b967062a71d32fee115dc03f9d55e3c3e59062dc8293a0c3e",
+      "frames": 199,
+      "fps": 15
     }
   },
   {
@@ -96,6 +118,17 @@
       "exterior_1_left": "a2be1ebd79102f0b6b33c0e92c0416fdc76b6f54f778171cbabac562930bd651",
       "exterior_2_left": "9522579b31d93f8ee723d26dffd326e85a1332db06b2bd77bafe13d996f62353",
       "wrist_left": "46036497519c8bf4b24ebe249c88b41b5df04407bbd790105c8b15310d59d02f"
+    },
+    "gallery_replay": {
+      "file": "microwave-renderers.mp4",
+      "sha256": "7bdc881b43344e34657ec5c71edaf30e71cde433e12c56741469e84db9db99f5",
+      "renderers": [
+        "rtx",
+        "spatialrt"
+      ],
+      "render_trajectory_sha256": "c8e17de00b4d126f33b2e517872034cdc01a8076d47ef1f3846750e77f29472e",
+      "frames": 170,
+      "fps": 15
     }
   },
   {
@@ -162,6 +195,18 @@
       "exterior_1_left": "9b0227e82ced59bed1525062b181a268819f79d2797d9018e46ad782df49d187",
       "exterior_2_left": "2f6fe5f47897a4b0446e51e2d36d7d2380128268044061f12c00c5f0e72a57b2",
       "wrist_left": "7653bc6c616afc94163f6a0f8b11736761872079feb37e1f0c51e2ac853f6219"
+    },
+    "gallery_replay": {
+      "file": "bottle-renderers.mp4",
+      "sha256": "52edfc90a0d11f006521db1519d3f23ce28b70712ced090cecce28aadae26339",
+      "renderers": [
+        "rtx",
+        "spatialrt"
+      ],
+      "render_trajectory_sha256": "24bf7473a75bd8ef337523bf064645259c422c3ddbfa081f5ea527008c93d0ad",
+      "frames": 352,
+      "fps": 15,
+      "particle_trajectory_sha256": "6ec7e99badfb92b2990fdb23d9e0a1b76188d7543e31caa4d030506692b10aa2"
     }
   }
 ]

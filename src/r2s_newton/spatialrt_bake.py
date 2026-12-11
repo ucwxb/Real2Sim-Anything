@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .spatialrt_cache import PROBE_SPACING_M
+from .spatialrt_cache import PROBE_SPACING_M, recording_key, recording_stage
 
 # Optical forward, image right and image up, in right-handed USD coordinates.
 FACES = [
@@ -88,7 +88,7 @@ def main():
     ctx = omni.usd.get_context()
     e = args.evidence.resolve()
     spec = json.loads((e / "source/task_spec.json").read_bytes())
-    if not ctx.open_stage(str(e / "assembly.usda")):
+    if not ctx.open_stage(str(recording_stage(e))):
         raise RuntimeError("Could not open frozen scene")
     stage = ctx.get_stage()
     stage.SetEditTarget(stage.GetSessionLayer())
@@ -139,18 +139,21 @@ def main():
         for op, _, _, m in sensors:
             m[3, :3] = pos
             op.Set(Gf.Matrix4d(m.tolist()))
-        for _ in range(3):
+        for attempt in range(20):
             rep.orchestrator.step(delta_time=0.0, rt_subframes=4, pause_timeline=False)
-        colors = np.stack([np.asarray(a.get_data())[..., :3].copy() for _, _, (a, _), _ in sensors])
-        depths = np.stack(
-            [np.asarray(a.get_data()).reshape(side, side).copy() for _, _, (_, a), _ in sensors]
-        )
-        if (
-            colors.shape != (6, side, side, 3)
-            or not np.any(colors)
-            or not np.any((depths > 0) & np.isfinite(depths))
-        ):
-            raise ValueError("Empty static probe")
+            if attempt < 2:
+                continue
+            color_faces = [np.asarray(a.get_data()) for _, _, (a, _), _ in sensors]
+            depth_faces = [np.asarray(a.get_data()) for _, _, (_, a), _ in sensors]
+            if (any(a.ndim != 3 or a.shape[:2] != (side, side) or a.shape[2] < 3 for a in color_faces)
+                    or any(a.size != side * side for a in depth_faces)):
+                continue
+            colors = np.stack([a[..., :3] for a in color_faces])
+            depths = np.stack([a.reshape(side, side) for a in depth_faces])
+            if np.any(colors) and np.any((depths > 0) & np.isfinite(depths)):
+                break
+        else:
+            raise RuntimeError(f"Missing static RGB-D data at probe {index + 1} after 20 readbacks")
         print(f"PROBE {index + 1}/{len(probes)}", flush=True)
         rgb.append(colors)
         depth.append(np.where(np.isfinite(depths) & (depths > 0), np.minimum(depths, 500.0), 500.0) * 100)
@@ -163,7 +166,7 @@ def main():
         probes_pos_m=probes,
         probes_rgb_u8=rgb,
         probes_rad_cm=depth,
-        compiled_key=json.loads((e / "solver-metrics.json").read_bytes())["compiled_key"],
+        compiled_key=recording_key(e),
         body_paths=labels,
         fixed_paths=np.array(fixed, dtype=str),
         fixed_poses=np.asarray(fixed_poses).reshape(-1, 7),

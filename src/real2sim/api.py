@@ -17,10 +17,11 @@ def program(delivery):
 class Pipeline:
     """Artifacts live under the run directory. Methods also accept earlier stage outputs."""
 
-    def __init__(self, directory, *, renderer="rtx", spatialrt_dir=None):
+    def __init__(self, directory, *, renderer=None, spatialrt_dir=None):
         from r2s_newton.render_backend import settings
-        self.renderer = renderer
-        self.spatialrt_dir = settings(renderer, spatialrt_dir)
+        self.renderer = "rtx" if renderer is None else renderer
+        self._renderer_is_default = renderer is None
+        self.spatialrt_dir = settings(self.renderer, spatialrt_dir)
         self.directory = Path(directory).resolve()
         self.directory.mkdir(parents=True, exist_ok=True)
 
@@ -80,10 +81,29 @@ class Pipeline:
             raise Blocked(f"Newton returned {status}. See {log}")
         return out
 
-    def replay_recorded(self, delivery, *, device="cpu", frames=None):
-        """Run a recorded joint-space delivery with Steel and the Newton sensor cameras."""
+    def render_recorded(self, delivery, *, evidence, gpu=0):
+        """Render an archived Steel trajectory on the selected backend."""
+        from r2s_newton.recorded_render import render
+        return render(program(delivery), Path(evidence), self.directory / "renders",
+                      self.renderer, self.spatialrt_dir, gpu)
+
+    def replay_recorded(self, delivery, *, device="cpu", frames=None, gpu=0, sensor_camera=False):
+        """Solve recorded controls with Steel, then capture the selected camera backend."""
+        import shutil
+        from r2s_newton.contract import write_json
         from r2s_newton.steel_replay import replay
-        return replay(Path(delivery) / "solution", self.directory / "replay", device, frames)
+        output = self.directory / "replay"
+        sensor = sensor_camera or (self._renderer_is_default and str(device) == "cpu")
+        receipt = replay(program(delivery), output, device, frames, sensor_capture=sensor)
+        if not sensor:
+            videos = self.render_recorded(delivery, evidence=output, gpu=gpu)
+            backend = read_json(videos / "camera-backend.json")
+            for name in backend["videos"]:
+                shutil.copyfile(videos / name, output / name)
+            write_json(output / "camera-backend.json", backend)
+            receipt["renderer"] = self.renderer
+            write_json(output / "native_replay.json", receipt)
+        return receipt
 
     def score(self, compiled, evidence, verifier):
         from r2s_newton.verify import evaluate_compiled

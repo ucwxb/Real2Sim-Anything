@@ -167,10 +167,10 @@ class ContactForces:
 
 
 
-def replay(source, output, device="cpu", frames=None):
+def replay(source, output, device="cpu", frames=None, *, sensor_capture=True):
     import newton
     import warp as wp
-    from .contract import read_spec, relative_file, solver_substeps
+    from .contract import digest, inventory, read_spec, relative_file, solver_substeps
     from .scene_particles import ParticleScene
 
     spec = read_spec(source)
@@ -261,8 +261,10 @@ def replay(source, output, device="cpu", frames=None):
     shutil.copyfile(source / "task_spec.json", output / "source/task_spec.json")
     if particle_scene:
         particle_scene.save(output)
-    render_views(model, poses, particle_scene, source, spec, output)
-    receipt = dict(solver="newton-steel", renderer="newton-sensor-camera", device=device,
+    if sensor_capture:
+        render_views(model, poses, particle_scene, source, spec, output)
+    receipt = dict(solver="newton-steel", renderer="newton-sensor-camera" if sensor_capture else None,
+                   source_digest=digest(inventory(source)), device=device,
                    physics_steps=len(commands) * stride, solver_substeps=subdivisions, recorded_control_frames=len(commands),
                    total_control_frames=expected[0], cameras=list(spec["cameras"]),
                    coupled_joints=(int(np.count_nonzero(model.joint_mimic_joint.numpy() >= 0))

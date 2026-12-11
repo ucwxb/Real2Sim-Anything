@@ -62,13 +62,15 @@ class Session:
             prim = stage.GetPrimAtPath(joint.pop("usd_path"))
             joint["unit"] = "m" if prim and prim.IsA(UsdPhysics.PrismaticJoint) else "rad"
         self.observation_backend = "rtx"
-        capsule=os.environ.get("R2S_SPATIALRT_CAPSULE")
-        if os.environ.get("R2S_POLICY_CAMERA") == "spatialrt" and capsule:
+        if os.environ.get("R2S_POLICY_CAMERA") == "spatialrt":
+            capsule = os.environ.get("R2S_SPATIALRT_CAPSULE")
+            if not capsule:
+                raise ValueError("SpatialRT policy observations require a baked scene capsule")
             from .spatialrt_camera import SpatialRTCameras
             if refresh_particles:
                 refresh_particles()
             camera = SpatialRTCameras(stage, runtime.model.body_label, cameras,capsule=capsule)
-            self.observation_backend = "spatialrt-capsule" if capsule else "spatialrt"
+            self.observation_backend = "spatialrt-capsule"
             def observe_spatialrt(index):
                 if refresh_particles:
                     refresh_particles()

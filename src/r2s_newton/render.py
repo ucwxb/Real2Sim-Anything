@@ -44,7 +44,8 @@ def make_capture(stage, runtime, cameras, read_state, *, rt_subframes=None):
 
     def capture():
         state = read_state()
-        runtime.update_fabric_attrs()
+        if runtime is not None:
+            runtime.update_fabric_attrs()
         signals = {}
         for _ in range(20):
             orchestrator.step(delta_time=0.0, rt_subframes=rt_subframes, pause_timeline=False)
@@ -87,6 +88,36 @@ def make_capture(stage, runtime, cameras, read_state, *, rt_subframes=None):
 def capture_trajectory(stage, runtime, cameras, read_state, body_labels, poses, *, sinks=None, on_frame=None,
                        rt_subframes=None):
     import numpy as np
+
+    if runtime is None:
+        from pxr import Gf, UsdGeom
+        # Steel stores world poses. Preserve authored mesh scale and wrist-camera parenting.
+        xforms = [UsdGeom.Xformable(stage.GetPrimAtPath(str(label))) for label in body_labels]
+        scales = [Gf.Transform(xf.ComputeLocalToWorldTransform(0)).GetScale() for xf in xforms]
+        ops = []
+        for xf, scale in zip(xforms, scales, strict=True):
+            xf.ClearXformOpOrder()
+            translate = xf.AddTranslateOp(opSuffix="replay")
+            orient = xf.AddOrientOp(opSuffix="replay")
+            xf.AddScaleOp(opSuffix="replay").Set(Gf.Vec3f(*scale))
+            xf.SetResetXformStack(True)
+            ops.append((translate, orient))
+        capture, frames = make_capture(stage, None, cameras, read_state,
+                                       rt_subframes=final_rt_subframes(rt_subframes))
+        if sinks is not None:
+            frames.update(sinks)
+        try:
+            for index, frame in enumerate(poses):
+                for (translate, orient), row in zip(ops, frame, strict=True):
+                    x, y, z, qx, qy, qz, qw = map(float, row)
+                    translate.Set(Gf.Vec3d(x, y, z))
+                    orient.Set(Gf.Quatf(qw, Gf.Vec3f(qx, qy, qz)))
+                if on_frame:
+                    on_frame(index)
+                capture()
+        finally:
+            capture.close()
+        return frames
 
     labels = list(runtime.model.body_label)
     by_label = {label: index for index, label in enumerate(labels)}

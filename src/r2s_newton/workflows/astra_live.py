@@ -218,8 +218,7 @@ def collect(args):
         if not (source/"spatialrt/ops/splitspace.py").is_file():
             raise ValueError("Expected a SpatialRT source checkout")
         module = Path(__file__).resolve().parents[1]
-        render_args = ["-v", f"{source}:/opt/spatialrt:ro", "-e", "PYTHONPATH=/opt/r2s-code:/opt/spatialrt",
-                       "-e", "R2S_POLICY_CAMERA=spatialrt"]
+        render_args = ["-v", f"{source}:/opt/spatialrt:ro", "-e", "PYTHONPATH=/opt/r2s-code:/opt/spatialrt"]
         location=getattr(args,"spatialrt_capsules",None)
         capsule_dir=Path(location).resolve() if location else cache/"spatialrt"
         capsule=capsule_dir/(row["compiledKey"]+".npz")
@@ -244,6 +243,7 @@ def collect(args):
             issue = capsule_issue(capsule, row["compiledKey"])
         if (location or getattr(args, "require_spatialrt", False)) and issue:
             raise ValueError(f"Explicit SpatialRT capsule {capsule}: {issue}")
+        render_args.extend(["-e", "R2S_POLICY_CAMERA=rtx" if issue else "R2S_POLICY_CAMERA=spatialrt"])
         if not issue:
             render_args.extend(["-v",f"{capsule}:/opt/spatialrt-scene.npz:ro","-e","R2S_SPATIALRT_CAPSULE=/opt/spatialrt-scene.npz"])
         for filename in ("interactive.py", "spatialrt_camera.py","spatialrt_material.py","spatialrt_lighting.py"):

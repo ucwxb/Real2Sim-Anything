@@ -71,9 +71,14 @@ def main():
     parser.add_argument("--steel", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--device", default="cuda:0", help="Newton device, for example cuda:0 or cpu")
     parser.add_argument("--prepare-only", action="store_true", help="Create an editable USD delivery and exit")
+    parser.add_argument("--renderer", choices=("sensor", "rtx", "spatialrt"),
+                        help="Defaults to RTX on GPU and SensorCamera with --device cpu")
+    parser.add_argument("--spatialrt-dir", type=Path)
+    parser.add_argument("--gpu", type=int, default=0, help="GPU index for RTX or SpatialRT rendering")
     args = parser.parse_args()
     out = args.out.resolve()
-    pipe = Pipeline(out)
+    renderer = args.renderer or ("sensor" if args.device == "cpu" else "rtx")
+    pipe = Pipeline(out, renderer=None if renderer == "sensor" else renderer, spatialrt_dir=args.spatialrt_dir)
     delivery = out / "delivery"
     if delivery.exists():
         parser.error("Choose a fresh run directory")
@@ -94,7 +99,7 @@ def main():
         print(delivery)
         return
 
-    receipt = pipe.replay_recorded(delivery, device=args.device)
+    receipt = pipe.replay_recorded(delivery, device=args.device, gpu=args.gpu, sensor_camera=renderer == "sensor")
     result = runpy.run_path(str(delivery / "verify.py"))["evaluate"](out / "replay")
     grade = out / "grade"
     grade.mkdir(exist_ok=True)

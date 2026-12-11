@@ -6,8 +6,8 @@
   <meta name="description" content="Reconstruct robot scenes from video and replay the recorded interaction in Newton.">
   <title>Real2Sim-Anything</title>
   <link rel="icon" href="images/logo.png">
-  <link rel="stylesheet" href="style.css?v=views2">
-  <script defer src="project.js?v=views2"></script>
+  <link rel="stylesheet" href="style.css?v=renderers1">
+  <script defer src="project.js?v=renderers1"></script>
 </head>
 <body>
 <header class="masthead" id="top">
@@ -51,14 +51,14 @@
       <button type="button" data-scene="bottle"><img src="media/stills/bottle.jpg" width="64" height="42" alt=""><span>Bottle pour</span></button>
     </div>
     <h3 class="view-heading">Single view <span id="main-camera">Exterior 1</span></h3>
-    <div class="view-legend"><span>Real capture</span><span>Newton RTX</span></div>
+    <div class="view-legend"><span>Real capture</span><label>Simulation <select id="replay-renderer" aria-label="Simulation renderer"><option value="rtx">RTX</option><option value="spatialrt">SpatialRT</option></select></label></div>
     <video id="clip" controls muted loop playsinline preload="auto" width="1280" height="360"
-           src="media/pepper-multiview.mp4" aria-label="Pepper transfer, exterior 1"></video>
+           src="media/pepper-renderers.mp4" aria-label="Pepper transfer, exterior 1"></video>
     <h3 class="view-heading parallel-heading">Synchronized views</h3>
     <div class="camera-grid">
-      <figure><figcaption>Exterior 1</figcaption><canvas data-camera="exterior1" width="640" height="180" aria-label="Exterior 1, real capture on the left and Newton RTX on the right"></canvas></figure>
-      <figure><figcaption>Exterior 2</figcaption><canvas data-camera="exterior2" width="640" height="180" aria-label="Exterior 2, real capture on the left and Newton RTX on the right"></canvas></figure>
-      <figure><figcaption>Wrist</figcaption><canvas data-camera="wrist" width="640" height="180" aria-label="Wrist, real capture on the left and Newton RTX on the right"></canvas></figure>
+      <figure><figcaption>Exterior 1</figcaption><canvas data-camera="exterior1" width="640" height="180" aria-label="Exterior 1, real capture on the left and simulation on the right"></canvas></figure>
+      <figure><figcaption>Exterior 2</figcaption><canvas data-camera="exterior2" width="640" height="180" aria-label="Exterior 2, real capture on the left and simulation on the right"></canvas></figure>
+      <figure><figcaption>Wrist</figcaption><canvas data-camera="wrist" width="640" height="180" aria-label="Wrist, real capture on the left and simulation on the right"></canvas></figure>
     </div>
   </section>
 

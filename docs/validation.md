@@ -36,7 +36,7 @@ A fresh default-RTX ball-drop replay completed 160 Newton steps on an RTX 4090 a
 
 ## Recorded DROID demos
 
-The microwave and transparent-bottle demos use Newton Steel and SensorCamera. Both passed their original task verifiers without the MuJoCo or MuJoCo Warp packages. Steel replays recorded joint-space controls for rigid bodies and position-based liquid particles. Reconstruction and interactive Harbor policies have separate runtime requirements.
+The microwave and transparent-bottle demos were initially validated with Newton Steel and SensorCamera. Their GPU replay now defaults to RTX. Both passed their original task verifiers without the MuJoCo or MuJoCo Warp packages. Steel replays recorded joint-space controls for rigid bodies and position-based liquid particles. Reconstruction and interactive Harbor policies have separate runtime requirements.
 
 | Demo | Measurement | Evidence |
 | --- | --- | --- |

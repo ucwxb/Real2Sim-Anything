@@ -56,7 +56,7 @@ def review(evidence, output, views, frames, *, camera, poses, transforms):
             continue
         select = "+".join(f"eq(n\\,{i})" for i in indices)
         raw = subprocess.check_output([ffmpeg_executable(), "-v", "error", "-threads", "1", "-i", str(source),
-                                       "-vf", f"select={select}", "-fps_mode", "passthrough", "-f", "rawvideo", "-threads", "1",
+                                       "-vf", f"select={select}", "-vsync", "0", "-f", "rawvideo", "-threads", "1",
                                        "-pix_fmt", "rgb24", "-"])
         images = np.frombuffer(raw, np.uint8).reshape(len(indices), h, w, 3)
         samples = []

@@ -20,7 +20,7 @@ python examples/droid/run.py microwave --out runs/microwave
 python examples/droid/run.py bottle --out runs/bottle
 ```
 
-Open `runs/bottle/replay/wrist_left.mp4` to see the pour, or `runs/bottle/grade/eval_record.json` to check how much water reached the cup. Each run also saves the editable scene in `delivery/solution/`. The demos use Newton Steel and SensorCamera. Add `--device cpu` for CPU playback. CUDA 12 hosts need the matching [Warp wheel](https://nvidia.github.io/warp/v1.20/user_guide/installation.html).
+Open `runs/bottle/replay/wrist_left.mp4` to see the pour, or `runs/bottle/grade/eval_record.json` to check how much water reached the cup. Each run also saves the editable scene in `delivery/solution/`. The demos use Newton Steel with RTX by default and require the [GPU runtime](docs/usage.md). Use `--renderer spatialrt` to select SpatialRT, or [switch backends on a saved trajectory](docs/spatialrt.md#switch-renderers-on-a-recorded-droid-scene). For a local Steel run with SensorCamera, add `--device cpu`. CUDA 12 hosts need the matching [Warp wheel](https://nvidia.github.io/warp/v1.20/user_guide/installation.html).
 
 The optional [robot release](https://github.com/ucwxb/Real2Sim-Anything/releases/tag/robot-assets-v1) includes single-arm and dual-arm Franka Panda URDFs. The DROID demos fetch and cache their own checksum-pinned Franka and Robotiq 2F-85 model to match the recorded gripper and camera calibration. [Robot catalog](robots/)
 

@@ -82,7 +82,7 @@ function selectedFromUrl() {
   return [...scene.options].some(option => option.value === requested) ? requested : 'pepper';
 }
 
-// Real views occupy the left half of each movie, simulated views the right.
+// The upper sheet pairs real with RTX. The lower sheet pairs real with SpatialRT.
 // Within each half, the primary camera sits above the two auxiliary cameras.
 const replayCameras = {
   pepper: ['exterior1', 'exterior2', 'wrist'],
@@ -90,12 +90,15 @@ const replayCameras = {
   microwave: ['exterior1', 'exterior2', 'wrist'],
   bottle: ['exterior2', 'exterior1', 'wrist']
 };
+const replayRenderer = document.querySelector('#replay-renderer');
 const cameraPanels = [...document.querySelectorAll('[data-camera]')];
 function paintReplayViews() {
   if (video.readyState < 2) return;
   const order = replayCameras[scene.value];
   const half = video.videoWidth / 2;
-  const top = video.videoHeight * 2 / 3;
+  const sheetHeight = video.videoHeight / 2;
+  const top = sheetHeight * 2 / 3;
+  const sheetY = replayRenderer.value === 'spatialrt' ? sheetHeight : 0;
   for (const panel of cameraPanels) {
     const slot = order.indexOf(panel.dataset.camera);
     const width = slot === 0 ? half : half / 2;
@@ -104,11 +107,17 @@ function paintReplayViews() {
     const y = slot === 0 ? 0 : top;
     const ctx = panel.getContext('2d');
     for (let side = 0; side < 2; side++) {
-      ctx.drawImage(video, side * half + x, y, width, height,
+      ctx.drawImage(video, side * half + x, sheetY + y, width, height,
         side * panel.width / 2, 0, panel.width / 2, panel.height);
     }
   }
 }
+function chooseRenderer() {
+  video.dataset.renderer = replayRenderer.value;
+  paintReplayViews();
+}
+replayRenderer.addEventListener('change', chooseRenderer);
+chooseRenderer();
 video.addEventListener('loadeddata', paintReplayViews);
 video.addEventListener('seeked', paintReplayViews);
 if (video.requestVideoFrameCallback) {
@@ -121,7 +130,7 @@ if (video.requestVideoFrameCallback) {
 function showReplay(autoplay) {
   const name = scene.value;
   thumbnails.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.scene === name)));
-  const src = 'media/' + name + '-multiview.mp4';
+  const src = 'media/' + name + '-renderers.mp4';
   if (video.getAttribute('src') !== src) {
     for (const panel of cameraPanels) panel.getContext('2d').clearRect(0, 0, panel.width, panel.height);
     video.src = src;

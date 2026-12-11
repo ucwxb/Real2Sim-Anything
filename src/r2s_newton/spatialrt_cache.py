@@ -16,3 +16,15 @@ def capsule_issue(path, compiled_key):
         if not 0 < spacing <= PROBE_SPACING_M:
             return "unknown or coarse probe spacing; rebake using the current default"
     return None
+
+
+def recording_key(evidence):
+    from .contract import read_json
+    recording = evidence / "recording.json"
+    if recording.is_file():
+        return read_json(recording)["scene_key"]
+    return read_json(evidence / "solver-metrics.json")["compiled_key"]
+
+
+def recording_stage(evidence):
+    return evidence / ("source/scene.usda" if (evidence / "recording.json").is_file() else "assembly.usda")

@@ -40,21 +40,26 @@ def render(output, cache, spec, key, launch, report="physics.json"):
         receipt = read_json(frames / "render.json")
         if receipt["backend"] != "spatialrt-capsule" or receipt["compiled_key"] != key:
             raise Blocked("SpatialRT receipt does not match the frozen Newton scene")
-        names = []
-        for camera in spec["cameras"]:
-            if not re.fullmatch(r"[a-zA-Z0-9_-]+", camera):
-                raise ValueError("Invalid render camera name")
-            name = camera + ".mp4"
-            if len(list((frames / camera).glob("*.png"))) != receipt["frames"]:
-                raise Blocked(f"Incomplete SpatialRT frame sequence for {camera}")
-            subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-framerate", str(spec["render_fps"]),
-                            "-i", str(frames / camera / "%06d.png"), "-an", "-c:v", "libx264", "-threads", "2",
-                            "-crf", "17", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(work / name)],
-                           check=True)
-            names.append(name)
+        names = encode_frames(frames, work, spec, receipt["frames"])
         for name in names:
             (work / name).replace(output / name)
     write_json(output / "camera-backend.json", receipt)
     metrics = read_json(output / ("solver-metrics.json" if report == "physics.json" else "diagnostic.json"))
     write_json(output / report, dict(metrics, renderer="spatialrt", ngx_quality=False,
                                      rendering_state_unchanged=True, videos=names))
+
+
+def encode_frames(frames, destination, spec, frame_count):
+    names = []
+    for camera in spec["cameras"]:
+        if not re.fullmatch(r"[a-zA-Z0-9_-]+", camera):
+            raise ValueError("Invalid render camera name")
+        name = camera + ".mp4"
+        if len(list((frames / camera).glob("*.png"))) != frame_count:
+            raise Blocked(f"Incomplete SpatialRT frame sequence for {camera}")
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-framerate", str(spec["render_fps"]),
+                        "-i", str(frames / camera / "%06d.png"), "-an", "-c:v", "libx264", "-threads", "2",
+                        "-crf", "17", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(destination / name)],
+                       check=True)
+        names.append(name)
+    return names

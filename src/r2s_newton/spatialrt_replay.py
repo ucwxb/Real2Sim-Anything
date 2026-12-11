@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image
 from pxr import Usd
 
+from .spatialrt_cache import recording_key, recording_stage
 from .spatialrt_camera import SpatialRTCameras
 
 
@@ -32,7 +33,7 @@ def main():
         p.error("batch size must be positive")
     evidence = args.evidence
     spec = json.loads((evidence / "source/task_spec.json").read_bytes())
-    stage = Usd.Stage.Open(str(evidence / "assembly.usda"))
+    stage = Usd.Stage.Open(str(recording_stage(evidence)))
     with np.load(evidence / "render_trajectory.npz") as archive:
         poses = archive["positions_rotations_xyzw"]
         labels = archive["body_paths"].tolist()
@@ -56,7 +57,7 @@ def main():
         update_particles(0)
     batch_size = 1 if update_particles else args.batch_size
     if not args.geometry_only and not args.capsule:
-        key = json.loads((evidence / "solver-metrics.json").read_bytes())["compiled_key"]
+        key = recording_key(evidence)
         cache = Path(
             os.environ.get("R2S_NEWTON_CACHE_DIR", Path(os.environ.get("R2S_NEWTON_WORK_DIR", Path.cwd())) / ".cache/newton")
         )
@@ -67,7 +68,7 @@ def main():
             p.error(f"{issue}. Run spatialrt_bake or explicitly select a diagnostic capsule.")
     probe_spacing = None
     if args.capsule:
-        key = json.loads((evidence / "solver-metrics.json").read_bytes())["compiled_key"]
+        key = recording_key(evidence)
         with np.load(args.capsule) as baked:
             if "probe_spacing_m" in baked:
                 probe_spacing = float(baked["probe_spacing_m"])
@@ -79,7 +80,7 @@ def main():
     if recorded_review is not None:
         if edits is not None and edits != recorded_review["optical_edits"]:
             p.error("RTX and SpatialRT must use matching optical edits")
-        if recorded_review["source_compiled_key"] != json.loads((evidence/"solver-metrics.json").read_bytes())["compiled_key"]:
+        if recorded_review["source_compiled_key"] != recording_key(evidence):
             p.error("Optical comparison belongs to a different source scene")
         edits = recorded_review["optical_edits"]
     scale = recorded_review.get("render_scale", 1) if recorded_review else 1
@@ -120,7 +121,7 @@ def main():
         rtx_comparison=review(evidence, args.out, views, len(poses), camera=camera, poses=poses, transforms=camera_world),
         backend="spatialrt-capsule" if args.capsule else "spatialrt-geometry-only",
         trajectory_sha256=hashlib.sha256((evidence / "render_trajectory.npz").read_bytes()).hexdigest(),
-        compiled_key=json.loads((evidence / "solver-metrics.json").read_bytes())["compiled_key"],
+        compiled_key=recording_key(evidence),
         frames=len(poses),
         render_scale=scale,
         probe_spacing_m=probe_spacing,
