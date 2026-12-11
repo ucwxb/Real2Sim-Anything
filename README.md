@@ -22,6 +22,8 @@ python examples/droid/run.py bottle --out runs/bottle
 
 Open `runs/bottle/replay/wrist_left.mp4` to see the pour, or `runs/bottle/grade/eval_record.json` to check how much water reached the cup. Each run also saves the editable scene in `delivery/solution/`. The demos use Newton Steel and SensorCamera. Add `--device cpu` for CPU playback. CUDA 12 hosts need the matching [Warp wheel](https://nvidia.github.io/warp/v1.20/user_guide/installation.html).
 
+The optional [robot release](https://github.com/ucwxb/Real2Sim-Anything/releases/tag/robot-assets-v1) includes single-arm and dual-arm Franka Panda URDFs. The DROID demos fetch and cache their own checksum-pinned Franka and Robotiq 2F-85 model to match the recorded gripper and camera calibration. [Robot catalog](robots/)
+
 ## Replay gallery
 
 [![DROID and Newton RTX shown side by side for a pepper transfer and a pen retrieval](docs/media/replay-preview.gif)](https://ucwxb.github.io/Real2Sim-Anything/#replays)
@@ -66,5 +68,29 @@ Use `Pipeline.refine(config, rounds=10)` for API-guided scene adjustment. Use `P
 ![Pipeline from camera recordings through editable USD assets and Newton scene refinement to Harbor policy rollouts](docs/images/method.jpg)
 
 [Workflow and physics skills](.agents/skills/)
+
+## Related work
+
+[e2RUA: Evaluating and Evolving Vision-Language Robot-Use Agents](https://arxiv.org/abs/2612.10501)
+
+<details>
+<summary>BibTeX</summary>
+
+```bibtex
+@misc{zhang2026e2ruaevaluatingevolvingvisionlanguage,
+  title={e2RUA: Evaluating and Evolving Vision-Language Robot-Use Agents},
+  author={Bohua Zhang and Weimin Ouyang and Yi Zhang and Xiaobao Wei and Jiajun Cao and
+          Kai Tang and Jixian Wu and Jing Xie and Ziyi Wang and Zhimo Song and Tinghao
+          Wang and Zhiyuan Qin and Yong Dai and Jingming Zhang and Shiji Zhou and
+          Fangyuan Zhao and Xiaozhu Ju and Jian Tang and Shanghang Zhang},
+  year={2026},
+  eprint={2612.10501},
+  archivePrefix={arXiv},
+  primaryClass={cs.RO},
+  url={https://arxiv.org/abs/2612.10501},
+}
+```
+
+</details>
 
 Project code is licensed under [Apache 2.0](LICENSE). Robot assets and [SpatialRT](docs/spatialrt/LICENSE) retain their upstream licenses.
