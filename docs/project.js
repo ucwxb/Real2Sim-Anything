@@ -2,7 +2,6 @@
 
 const scene = document.querySelector('#scene');
 const video = document.querySelector('#clip');
-const joints = document.querySelector('#joints');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const hero = document.querySelector('#hero-video');
@@ -86,30 +85,16 @@ function selectedFromUrl() {
 function showReplay(autoplay) {
   const name = scene.value;
   thumbnails.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.scene === name)));
-  const comparison = name === 'pepper' || name === 'pen';
-  const src = 'media/' + name + '-comparison.mp4';
-  let caption, links;
-  if (comparison) {
-    caption = 'Left: DROID recording. Right: Newton RTX Oracle. ' + (name === 'pepper' ? 'Exterior camera.' : 'Wrist camera.');
-    links = [['All three views', 'media/' + name + '.mp4']];
-  } else if (name === 'policy') {
-    caption = 'Left: DROID recording. Right: Astra rollout. Wrist camera.';
-    links = [['Download trajectory', 'media/pepper-joints.json']];
-  } else {
-    const dir = 'media/native/' + name + '/';
-    caption = 'Left: DROID recording. Right: Newton SensorCamera. ' + (name === 'bottle' ? 'The cup collected 88.5 mL.' : 'The door rotated 50.28° through release.');
-    links = [['Simulation wrist view', dir + 'wrist_left.mp4'], ['Score', dir + 'eval_record.json']];
-  }
+  const src = 'media/' + name + '-multiview.mp4';
   if (video.getAttribute('src') !== src) video.src = src;
   video.setAttribute('aria-label', scene.selectedOptions[0].text);
-  document.querySelector('#caption').textContent = caption;
-  document.querySelector('#resources').replaceChildren(...links.map(([text, href]) => {
-    const link = document.createElement('a');
-    link.textContent = text;
-    link.href = href;
-    return link;
-  }));
-  joints.hidden = name !== 'policy';
+  const views = {
+    pepper: 'Main: exterior 1. Below: exterior 2 and wrist.',
+    pen: 'Main: wrist. Below: exterior 1 and exterior 2.',
+    microwave: 'Main: exterior 1. Below: exterior 2 and wrist.',
+    bottle: 'Main: exterior 2. Below: exterior 1 and wrist.'
+  };
+  document.querySelector('#caption').textContent = 'Left: DROID recording. Right: Newton RTX. ' + views[name];
   if (autoplay && !reducedMotion.matches) video.play().catch(() => {});
 }
 
@@ -127,31 +112,3 @@ function restoreReplay() {
 window.addEventListener('hashchange', restoreReplay);
 reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) { video.pause(); hero.pause(); } });
 restoreReplay();
-
-joints.addEventListener('toggle', async () => {
-  if (!joints.open || joints.querySelector('polyline')) return;
-  const response = await fetch('media/pepper-joints.json');
-  if (!response.ok) return;
-  const samples = await response.json();
-  const end = samples.at(-1)[0];
-  const angles = samples.flatMap(row => row.slice(1));
-  const min = Math.min(...angles), range = Math.max(...angles) - min;
-  const head = document.querySelector('#playhead');
-  const colors = ['#375966', '#b54a32', '#526d35', '#715093', '#297c86', '#926013', '#5570a0'];
-  colors.forEach((color, index) => {
-    const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-    line.setAttribute('points', samples.map(row => (row[0] / end * 700) + ',' + (96 - (row[index + 1] - min) / range * 92)).join(' '));
-    line.setAttribute('stroke', color);
-    line.setAttribute('fill', 'none');
-    head.before(line);
-  });
-  function movePlayhead() {
-    if (joints.hidden) return;
-    const x = Math.min(video.currentTime / end, 1) * 700;
-    head.setAttribute('x1', x);
-    head.setAttribute('x2', x);
-    document.querySelector('#time').textContent = video.currentTime.toFixed(2) + ' s';
-  }
-  video.addEventListener('timeupdate', movePlayhead);
-  movePlayhead();
-});

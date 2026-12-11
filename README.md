@@ -74,7 +74,7 @@ Use `Pipeline.refine(config, rounds=10)` for API-guided scene adjustment. Use `P
 If you find Real2Sim-Anything useful in your research, please cite [e2RUA](https://arxiv.org/abs/2612.10501).
 
 ```bibtex
-@misc{zhang2026e2ruaevaluatingevolvingvisionlanguage,
+@misc{zhang2026e2rua,
   title={e2RUA: Evaluating and Evolving Vision-Language Robot-Use Agents},
   author={Bohua Zhang and Weimin Ouyang and Yi Zhang and Xiaobao Wei and Jiajun Cao and
           Kai Tang and Jixian Wu and Jing Xie and Ziyi Wang and Zhimo Song and Tinghao

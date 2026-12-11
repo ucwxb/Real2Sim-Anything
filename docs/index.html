@@ -23,7 +23,7 @@
     </div>
     <figure class="hero-figure">
       <div class="comparison" id="triptych">
-        <video id="hero-video" src="media/pepper-three.mp4" muted playsinline loop preload="auto" width="1920" height="360" aria-label="Pepper transfer: real, Oracle and Astra wrist views"></video>
+        <video id="hero-video" src="media/pepper-three-hd.mp4" muted playsinline loop preload="auto" width="3840" height="720" aria-label="Pepper transfer: real, Oracle and Astra wrist views"></video>
         <canvas id="panes" aria-hidden="true"></canvas>
         <button type="button" class="divider" role="slider" aria-label="Real and Oracle divider" aria-valuemin="8" aria-valuemax="59" aria-valuenow="33">‹ ›</button>
         <button type="button" class="divider" role="slider" aria-label="Oracle and Astra divider" aria-valuemin="41" aria-valuemax="92" aria-valuenow="67">‹ ›</button>
@@ -42,7 +42,6 @@
         <option value="pen">Take a pen from a cup</option>
         <option value="microwave">Close a microwave door</option>
         <option value="bottle">Pour from a bottle into a cup</option>
-        <option value="policy">Pepper transfer with a policy</option>
       </select>
     </div>
     <div class="filmstrip" role="group" aria-label="Choose a replay">
@@ -50,23 +49,14 @@
       <button type="button" data-scene="pen"><img src="media/stills/pen.jpg" width="64" height="42" alt=""><span>Pen retrieval</span></button>
       <button type="button" data-scene="microwave"><img src="media/stills/microwave.jpg" width="64" height="42" alt=""><span>Microwave door</span></button>
       <button type="button" data-scene="bottle"><img src="media/stills/bottle.jpg" width="64" height="42" alt=""><span>Bottle pour</span></button>
-      <button type="button" data-scene="policy"><img src="media/stills/policy.jpg" width="64" height="42" alt=""><span>Policy rollout</span></button>
     </div>
     <figure>
-      <video id="clip" controls muted loop playsinline preload="metadata" width="1280" height="360"
-             src="media/pepper-comparison.mp4" aria-label="Place a pepper in a bowl"></video>
+      <video id="clip" controls muted loop playsinline preload="metadata" width="1280" height="540"
+             src="media/pepper-multiview.mp4" aria-label="Place a pepper in a bowl"></video>
       <figcaption>
-        <span id="caption">DROID recording on the left, Newton RTX on the right. Exterior camera.</span>
-        <span id="resources"><a href="media/pepper.mp4">All three views</a></span>
+        <span id="caption">Left: DROID recording. Right: Newton RTX. Main: exterior 1. Below: exterior 2 and wrist.</span>
       </figcaption>
     </figure>
-    <details id="joints" hidden>
-      <summary>Joint trajectories</summary>
-      <svg id="trace" viewBox="0 0 700 100" role="img" aria-label="Seven arm joint angles over time">
-        <line id="playhead" y1="0" y2="100" stroke="currentColor"></line>
-      </svg>
-      <output id="time"></output>
-    </details>
   </section>
 
   <section id="pipeline" aria-labelledby="method-title">
@@ -81,7 +71,7 @@ python examples/droid/run.py bottle --out runs/bottle</code></pre>
   <section id="citation" aria-labelledby="citation-title">
     <h2 id="citation-title">Citation</h2>
     <p>If you find Real2Sim-Anything useful in your research, please cite <a href="https://arxiv.org/abs/2612.10501">e2RUA</a>.</p>
-    <pre><code>@misc{zhang2026e2ruaevaluatingevolvingvisionlanguage,
+    <pre><code>@misc{zhang2026e2rua,
   title={e2RUA: Evaluating and Evolving Vision-Language Robot-Use Agents},
   author={Bohua Zhang and Weimin Ouyang and Yi Zhang and Xiaobao Wei and Jiajun Cao and
           Kai Tang and Jixian Wu and Jing Xie and Ziyi Wang and Zhimo Song and Tinghao

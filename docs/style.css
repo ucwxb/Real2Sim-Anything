@@ -50,7 +50,6 @@ h2 { font-size: clamp(1.7rem, 3vw, 2.6rem); font-weight: 600; letter-spacing: -.
 .filmstrip button:hover { border-color: var(--ink); }
 video { display: block; width: 100%; height: auto; max-height: min(68vh, 580px); background: var(--night); border-radius: 6px; }
 #replays figure figcaption { margin-top: 10px; flex-wrap: wrap; font-size: .87rem; color: #4c4b57; }
-#resources { display: flex; gap: 16px; }
 details { margin-top: 16px; }
 summary { cursor: pointer; }
 svg { display: block; width: 100%; margin-top: 12px; }

@@ -44,3 +44,9 @@ The microwave and transparent-bottle demos use Newton Steel and SensorCamera. Bo
 | Transparent bottle | 13.7 cm lift, 111.3° peak tilt, 88.5 mL in the cup and 21.7 mL spilled | [Three videos and verifier record](media/native/bottle/) |
 
 The driven-slider fixture settled at 0.2400 m after 480 Steel steps. The XPBD contact fixture ran for 160 GPU steps with RTX rendering.
+
+### Project page replays
+
+The pepper hero uses the wrist camera from Astra rollout 5. The original verifier and the archived regrade both scored it 1.0, with a 13.1 cm lift followed by release and settling in the goal. The RTX replay uses all 125 recorded body poses at 15 fps, rendered at 1280 × 720 with eight subframes per frame. The SHA-256 of the recorded body trajectory is `dac10f73b0711e3b89f0016d1e0398b6443d7f90515274b894930c30c13f1133`.
+
+The project gallery pairs both external cameras and the wrist camera on the same 15 fps timeline. The bottle and microwave RTX views replay the Newton Steel trajectories graded above. The bottle replay also uses the recorded water particles.
