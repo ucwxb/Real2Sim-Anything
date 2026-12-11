@@ -28,6 +28,35 @@ Open `runs/bottle/replay/wrist_left.mp4` to see the pour, or `runs/bottle/grade/
 
 DROID footage on the left, Newton RTX on the right. The loop shows the gripper placing a pepper in a bowl, then picking a pen out of a cup. [Watch the full replays](https://ucwxb.github.io/Real2Sim-Anything/#replays)
 
+## Connect a model API
+
+Asset generation, visual review and policy rollouts can each use a different vision model. Assign provider profiles to the `assets`, `judge` and `rollout` roles. The client supports these request formats.
+
+| API format | TOML `protocol` | POST path appended to `base_url` |
+| --- | --- | --- |
+| OpenAI Responses | `responses` | `/responses` |
+| OpenAI-compatible Chat Completions | `chat` | `/chat/completions` |
+| Anthropic-compatible Messages | `messages` | `/messages` |
+
+Copy [the provider template](examples/api.toml) to `my-api.toml`. Set `base_url` to the endpoint prefix (including `/v1` where required), choose a vision model your provider serves, and set the environment variable named by `key_env`. Select the file before running the pipeline.
+
+```bash
+export R2S_API_CONFIG="$PWD/my-api.toml"
+```
+
+With the [reconstruction environment](docs/usage.md#quickstart) installed, call the same pipeline from Python. Replace the path and instruction with your recording.
+
+```python
+from real2sim import Pipeline
+
+assets = Pipeline("runs/assets").assets(
+    {"external": "recordings/table.mp4"},
+    instruction="Recover the bottle and the receiving cup.",
+)
+```
+
+Use `Pipeline.refine(config, rounds=10)` for API-guided scene adjustment. Use `Pipeline.export(..., interactive=True)` to build the Harbor task, then `Pipeline.rollout(task, max_turns=10)` to collect a scored trajectory. [Configuration and runnable examples](docs/usage.md)
+
 ## Use your own recordings
 
 1. **Build assets.** Pass named camera videos and an instruction to `Pipeline.assets()` to generate editable USD layers. For a full robot task, supply camera calibration, dimensions and recorded controls. [Asset guide](docs/usage.md#1-recover-scene-assets)

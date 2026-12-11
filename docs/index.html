@@ -22,14 +22,14 @@
       <div class="actions"><a class="primary" href="#replays">Watch replays ↓</a><a href="https://github.com/ucwxb/Real2Sim-Anything#quickstart">Quickstart ↗</a></div>
     </div>
     <figure class="hero-figure">
-      <div class="comparison">
-        <img src="media/stills/pepper-newton.jpg" width="640" height="360" alt="Newton reconstruction of the pepper transfer">
-        <img class="capture" src="media/stills/pepper-real.jpg" width="640" height="360" alt="DROID recording at the same camera pose and time">
-        <span class="frame-label real">Real capture</span><span class="frame-label sim">Newton RTX</span>
-        <span class="divider" aria-hidden="true"><b>‹ ›</b></span>
-        <input id="wipe" type="range" min="0" max="100" value="52" aria-label="Percentage of the real capture visible">
+      <div class="comparison" id="triptych">
+        <video id="hero-video" src="media/pepper-three.mp4" muted playsinline loop preload="auto" width="1920" height="360" aria-label="Pepper transfer: real, Oracle and Astra wrist views"></video>
+        <canvas id="panes" aria-hidden="true"></canvas>
+        <button type="button" class="divider" role="slider" aria-label="Real and Oracle divider" aria-valuemin="8" aria-valuemax="59" aria-valuenow="33">‹ ›</button>
+        <button type="button" class="divider" role="slider" aria-label="Oracle and Astra divider" aria-valuemin="41" aria-valuemax="92" aria-valuenow="67">‹ ›</button>
       </div>
-      <figcaption>Drag to compare the same instant in the pepper transfer.</figcaption>
+      <div class="pane-labels"><span>Real capture</span><span>Newton RTX Oracle</span><span>Astra rollout</span></div>
+      <figcaption><button type="button" id="hero-play">Play</button> Pepper transfer · Wrist view · Drag either divider to adjust the view.</figcaption>
     </figure>
   </div>
 </header>

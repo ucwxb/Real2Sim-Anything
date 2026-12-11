@@ -3,11 +3,72 @@
 const scene = document.querySelector('#scene');
 const video = document.querySelector('#clip');
 const joints = document.querySelector('#joints');
-const narrow = matchMedia('(max-width: 600px)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-const wipe = document.querySelector('#wipe');
-wipe.addEventListener('input', () => wipe.parentElement.style.setProperty('--split', wipe.value + '%'));
+const hero = document.querySelector('#hero-video');
+const frame = document.querySelector('#triptych');
+const canvas = document.querySelector('#panes');
+const labels = document.querySelector('.pane-labels');
+const handles = [...frame.querySelectorAll('.divider')];
+const boundaries = [0, 1 / 3, 2 / 3, 1];
+const toggle = document.querySelector('#hero-play');
+
+// All panels share one decoded frame, including while seeking or looping.
+function paint() {
+  if (hero.readyState < 2 || !canvas.width) return;
+  const ctx = canvas.getContext('2d');
+  const sw = hero.videoWidth / 3, sh = hero.videoHeight;
+  for (let i = 0; i < 3; i++) {
+    const x = Math.round(boundaries[i] * canvas.width);
+    const width = Math.round(boundaries[i + 1] * canvas.width) - x;
+    const scale = Math.max(width / sw, canvas.height / sh);
+    const w = width / scale, h = canvas.height / scale;
+    ctx.drawImage(hero, sw * i + (sw - w) / 2, (sh - h) / 2, w, h, x, 0, width, canvas.height);
+  }
+}
+new ResizeObserver(() => {
+  canvas.width = Math.round(frame.clientWidth * devicePixelRatio);
+  canvas.height = Math.round(frame.clientHeight * devicePixelRatio);
+  paint();
+}).observe(frame);
+hero.addEventListener('loadeddata', paint);
+if (hero.requestVideoFrameCallback) {
+  const tick = () => { paint(); hero.requestVideoFrameCallback(tick); };
+  hero.requestVideoFrameCallback(tick);
+} else {
+  hero.addEventListener('timeupdate', paint);
+}
+function positionHandles() {
+  handles.forEach((handle, i) => {
+    const k = i + 1;
+    handle.style.left = boundaries[k] * 100 + '%';
+    handle.setAttribute('aria-valuenow', Math.round(boundaries[k] * 100));
+    handle.setAttribute('aria-valuemin', Math.ceil((boundaries[k-1] + .08) * 100));
+    handle.setAttribute('aria-valuemax', Math.floor((boundaries[k+1] - .08) * 100));
+  });
+  labels.style.gridTemplateColumns = boundaries.slice(1).map((v,i) => (v - boundaries[i]) + 'fr').join(' ');
+  paint();
+}
+handles.forEach((handle,i) => {
+  const k = i + 1;
+  function move(value) {
+    boundaries[k] = Math.max(boundaries[k-1]+.08, Math.min(boundaries[k+1]-.08, value));
+    positionHandles();
+  }
+  handle.onpointerdown = e => handle.setPointerCapture(e.pointerId);
+  handle.onpointermove = e => {
+    if (handle.hasPointerCapture(e.pointerId)) move((e.clientX - frame.getBoundingClientRect().left) / frame.clientWidth);
+  };
+  handle.onkeydown = e => {
+    const step = {ArrowLeft: -.02, ArrowRight: .02, Home: -1, End: 1}[e.key];
+    if (step !== undefined) { e.preventDefault(); move(boundaries[k] + step); }
+  };
+});
+positionHandles();
+toggle.onclick = () => hero.paused ? hero.play().catch(() => {}) : hero.pause();
+hero.onplay = () => { toggle.textContent = 'Pause'; };
+hero.onpause = () => { toggle.textContent = 'Play'; };
+if (!reducedMotion.matches) hero.play().catch(() => {});
 const thumbnails = document.querySelectorAll('[data-scene]');
 thumbnails.forEach(button => button.addEventListener('click', () => {
   scene.value = button.dataset.scene;
@@ -26,25 +87,19 @@ function showReplay(autoplay) {
   const name = scene.value;
   thumbnails.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.scene === name)));
   const comparison = name === 'pepper' || name === 'pen';
-  const stacked = comparison && narrow.matches;
-  let src, caption, links;
+  const src = 'media/' + name + '-comparison.mp4';
+  let caption, links;
   if (comparison) {
-    src = 'media/' + name + (stacked ? '-stacked.mp4' : '-comparison.mp4');
-    const view = name === 'pepper' ? 'Exterior camera.' : 'Wrist camera.';
-    caption = (stacked ? 'Top: DROID recording. Bottom: Newton RTX. ' : 'Left: DROID recording. Right: Newton RTX. ') + view;
+    caption = 'Left: DROID recording. Right: Newton RTX Oracle. ' + (name === 'pepper' ? 'Exterior camera.' : 'Wrist camera.');
     links = [['All three views', 'media/' + name + '.mp4']];
   } else if (name === 'policy') {
-    src = 'media/pepper-policy.mp4';
-    caption = 'Policy rollout from the wrist camera. The gripper lifted the pepper 13.14 cm.';
+    caption = 'Left: DROID recording. Right: Astra rollout. Wrist camera.';
     links = [['Download trajectory', 'media/pepper-joints.json']];
   } else {
     const dir = 'media/native/' + name + '/';
-    src = dir + 'exterior_1_left.mp4';
-    caption = 'Newton SensorCamera. ' + (name === 'bottle' ? 'The cup collected 88.5 mL.' : 'The door rotated 50.28° through release.');
-    links = [['Wrist view', dir + 'wrist_left.mp4'], ['Score', dir + 'eval_record.json']];
+    caption = 'Left: DROID recording. Right: Newton SensorCamera. ' + (name === 'bottle' ? 'The cup collected 88.5 mL.' : 'The door rotated 50.28° through release.');
+    links = [['Simulation wrist view', dir + 'wrist_left.mp4'], ['Score', dir + 'eval_record.json']];
   }
-  video.width = stacked ? 640 : comparison ? 1280 : 640;
-  video.height = stacked ? 720 : 360;
   if (video.getAttribute('src') !== src) video.src = src;
   video.setAttribute('aria-label', scene.selectedOptions[0].text);
   document.querySelector('#caption').textContent = caption;
@@ -70,8 +125,7 @@ function restoreReplay() {
   showReplay(true);
 }
 window.addEventListener('hashchange', restoreReplay);
-narrow.addEventListener('change', () => showReplay(!video.paused));
-reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) video.pause(); });
+reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) { video.pause(); hero.pause(); } });
 restoreReplay();
 
 joints.addEventListener('toggle', async () => {
