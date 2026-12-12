@@ -97,6 +97,11 @@ def parameter_options(folder, tuning, material_fault, *, allow_physics, mechanis
                 if minimum < maximum:
                     options[f"{name}.{param}"] = {"asset": name, "parameter": param, "before": value,
                                                   "min": minimum, "max": maximum}
+                    prior = asset.get("material_prior", {})
+                    interval = prior.get("ranges_low_start_high", {}).get(param)
+                    if interval:
+                        options[f"{name}.{param}"].update(material_profile=prior["profile"],
+                                                          material_prior_low_start_high=interval)
         if (single_cloth and asset.get("pinch_compliance")
                 and (tuning.get("cloth_discretization") or {}).get("pinch_compliance")):
             value = asset["pinch_compliance"]["max_force_n"]

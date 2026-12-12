@@ -1,4 +1,5 @@
 """Author one portable USD physics asset per model-produced metric description."""
+import json
 from pathlib import Path
 
 import numpy as np
@@ -72,6 +73,10 @@ def write_asset(folder, spec, *, collision_parts=None):
     UsdPhysics.SetStageKilogramsPerUnit(stage, 1)
     root = UsdGeom.Xform.Define(stage, "/Asset").GetPrim()
     stage.SetDefaultPrim(root)
+    if "material_prior" in spec:
+        root.CreateAttribute("r2s:materialPrior", Sdf.ValueTypeNames.String).Set(
+            json.dumps(spec["material_prior"], ensure_ascii=False, sort_keys=True))
+
     representation = physics_kind(spec)
     if representation != "rigid":
         validate_asset(spec, representation)
@@ -125,6 +130,8 @@ def write_asset(folder, spec, *, collision_parts=None):
             geom.CreateRadiusAttr(size[0])
             geom.CreateHeightAttr(2 * size[1])
         prim = geom.GetPrim()
+        if "material_profile" in part:
+            prim.CreateAttribute("r2s:materialProfile", Sdf.ValueTypeNames.Token).Set(part["material_profile"])
         set_pose(prim, part["offset_m"], part["rotation_rad"])
         if scale is not None:
             geom.AddScaleOp().Set(Gf.Vec3f(*scale))

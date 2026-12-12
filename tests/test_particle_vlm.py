@@ -170,12 +170,20 @@ class ParticleVLMTests(TestCase):
                             "evidence": [{"view": "external", "frame": 3, "observation": "matte surface"}]}}}
                 self.assertIn("pile_cloth", prompt)
                 self.assertIn("short pile", prompt)
-                return {"id": asset}
+                return {"id": asset, "physics": {"kind": "deformable", "parameters": {"particle_radius_m": .002}}}
 
             with patch("r2s_newton.workflows.physics_modeling.validate_asset"):
                 for _ in range(2):
                     generate_assets(root, request, {}, source=source, frames=range(12))
             self.assertEqual(calls, [None, "source_material_review", "fabric"])
+            spec = read(root / "assets/fabric.json")
+            self.assertEqual(spec["physics"]["parameters"]["stretch"], 2400)
+            self.assertEqual(spec["physics"]["parameters"]["particle_radius_m"], .002)
+            spec["physics"]["parameters"]["stretch"] = 1700
+            provider.save(root / "assets/fabric.json", spec)
+            with patch("r2s_newton.workflows.physics_modeling.validate_asset"):
+                _, reused = generate_assets(root, request, {}, source=source, frames=range(12))
+            self.assertEqual(reused["fabric"]["physics"]["parameters"]["stretch"], 1700)
 
     def test_cloud_appearance_proposal_creates_a_revision_of_the_sealed_material(self):
         with TemporaryDirectory() as tmp:

@@ -36,7 +36,7 @@ Alternatively, select a Responses-compatible endpoint with `R2S_BASE_URL`, `R2S_
 
 ### 1. Recover scene assets
 
-Supply synchronized, named camera videos and an instruction. The visual model inventories the scene and authors metric asset specifications. Material review precedes deformable and fluid authoring. Each result has an editable USD layer, with geometry and physics represented separately from optional visual meshes.
+Supply synchronized, named camera videos and an instruction. The visual model inventories the scene and authors metric asset specifications. Before authoring rigid, articulated, textile or liquid assets, the model records the visible evidence for each material. New assets start with the corresponding [household material priors](../.agents/skills/real2sim-physics-modeling/references/household-materials.md). The asset JSON and USD preserve that hypothesis for subsequent calibration. Each result has an editable USD layer, with geometry and physics represented separately from optional visual meshes.
 
 ```python
 from real2sim import Pipeline

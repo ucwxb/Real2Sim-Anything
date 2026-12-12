@@ -6,12 +6,15 @@ import numpy as np
 
 from r2s_newton.contract import digest
 from . import provider
+from .material_priors import LIQUIDS, SOLIDS, TEXTILES, ranges
 from .sources import read_video_frames, sheet
 
 
 PROFILES = {
-    "deformable": ("thin_cloth", "pile_cloth", "padded_textile", "elastic_sheet", "unknown"),
-    "fluid": ("water_like", "viscous_liquid", "unknown"),
+    "rigid": (*SOLIDS, "mixed", "unknown"),
+    "hinge": (*SOLIDS, "mixed", "unknown"),
+    "deformable": (*TEXTILES, "unknown"),
+    "fluid": (*LIQUIDS, "unknown"),
 }
 
 
@@ -19,7 +22,7 @@ def inspect(root, plan, source, *, ask=None, images=None, frames=None, hints=Non
     """Cache a scene-wide annotation against the exact video, inventory and human priors."""
     from .pipeline import cached, read
 
-    assets = {row["id"]: row for row in plan["assets"] if row.get("kind") in PROFILES}
+    assets = {row["id"]: row for row in plan["assets"] if row.get("kind", "rigid") in PROFILES}
     if not assets:
         return {}
     hints = {name: hint for name, hint in (hints or {}).items() if name in assets}
@@ -29,19 +32,24 @@ def inspect(root, plan, source, *, ask=None, images=None, frames=None, hints=Non
     indices = [int(frame) for frame in frames]
     model, effort = provider.model_settings()
     inputs = {"inventory": assets, "events": plan["events"], "source": digest(read(root / "input.json")),
-              "frames": indices, "hints": hints, "model": model, "effort": effort}
+              "material_profiles": PROFILES, "frames": indices, "hints": hints, "model": model, "effort": effort}
     key = digest(inputs)
 
     def validate(response):
         rows = response.get("assets")
         if not isinstance(rows, dict) or rows.keys() != assets.keys():
-            raise ValueError("Return one material hypothesis for every supplied particle asset")
+            raise ValueError("Return one material hypothesis for every supplied asset")
         for name, row in rows.items():
             if not isinstance(row, dict):
                 raise ValueError(f"Invalid material hypothesis for {name}")
             profile = row.get("profile")
-            if profile not in PROFILES[assets[name]["kind"]]:
+            if profile not in PROFILES[assets[name].get("kind", "rigid")]:
                 raise ValueError(f"Unsupported material profile for {name}")
+            if profile == "mixed":
+                components = row.get("components")
+                if (not isinstance(components, dict) or len(components) < 2
+                        or any(not k.strip() or v not in (*SOLIDS, "unknown") for k, v in components.items())):
+                    raise ValueError("Identify each visible component and its material for a mixed asset")
             for field in ("appearance", "structure", "motion", "uncertainty"):
                 if not isinstance(row.get(field), str) or not row[field].strip():
                     raise ValueError(f"Missing {name} material {field}")
@@ -59,7 +67,10 @@ def inspect(root, plan, source, *, ask=None, images=None, frames=None, hints=Non
         if images is None:
             images = {view: sheet(path, indices) for view, path in views.items()}
         prompt = (
-            "Classify the visually supported material/structure of each named particle asset before reconstruction. "
+            "Classify the visually supported material/structure of each named asset before reconstruction. "
+            "Use mixed for multi-material rigid objects, with components mapping visible part descriptions to solid "
+            "profiles or unknown. Use rigid_plastic for unidentified rigid polymers. Use a specific resin/alloy "
+            "only with source support such as a visible marking. Transparency alone cannot identify glass. "
             "Inspect its appearance at rest and motion across views. For cloth describe pile, hem, free edge, "
             "layer count and drape only where visible. For liquid inspect fill visibility, stream, adhesion "
             "and splashes. Use unknown or explicit uncertainty if cues are obscured or unsupported, including "
@@ -77,8 +88,9 @@ def inspect(root, plan, source, *, ask=None, images=None, frames=None, hints=Non
     snapshots = root / "source-material-reviews"
     snapshots.mkdir(exist_ok=True)
     result = cached(snapshots / f"{key}.json", request, validate)
-    provider.save(root / "source-material-review.json", {"key": key, "inputs": inputs, **result})
-    return result["assets"]
+    reviewed = {name: dict(row, ranges_low_start_high=ranges(row["profile"])) for name, row in result["assets"].items()}
+    provider.save(root / "source-material-review.json", {"key": key, "inputs": inputs, "assets": reviewed})
+    return reviewed
 
 
 def audit_colors(root, replay, source, tuning):

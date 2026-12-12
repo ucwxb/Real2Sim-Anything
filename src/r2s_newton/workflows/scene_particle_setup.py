@@ -328,4 +328,6 @@ def configure(folder, root, assets, selected, supports, subdivisions=None, fluid
                            | ({"source_transfer_observation":reference} if reference else {}) | (fluid_discretization or {}))
         else:
             raise ValueError(f"Scene particle asset has unsupported kind {mode}")
+        if prior := asset.get("material_prior"):
+            records[-1]["material_prior"] = prior
     write_json(folder/"particle-scene.json",{"particles":records})

@@ -158,6 +158,7 @@ def generate_assets(root, ask, real, *, required_kind=None, source=None, frames=
         validate_plan,
     )
     from .material_review import inspect
+    from .material_priors import seed_asset
     material = inspect(root, plan, source, ask=ask, images=real, frames=frames, hints=material_hints)
     directory = root / "assets"
     directory.mkdir(exist_ok=True)
@@ -176,9 +177,8 @@ def generate_assets(root, ask, real, *, required_kind=None, source=None, frames=
                 raise ValueError("Asset id changed")
             validate_asset(asset, expected, inventory=[a["id"] for a in plan["assets"]])
 
-        assets[key] = cached(
-            directory / (key + ".json"),
-            lambda err: ask(
+        def generate(err):
+            spec = ask(
                 "assets",
                 ("One metric Z-up asset with id, position_m, rotation_rad, dynamic, parts and physics. "
                  + ASSET_GUIDANCE[expected] if expected in ("deformable", "fluid")
@@ -188,11 +188,15 @@ def generate_assets(root, ask, real, *, required_kind=None, source=None, frames=
                 + ". Layout context: "
                 + json.dumps(plan)
                 + prior
+                + "\nFor mixed objects give each part material_profile from the reviewed components or unknown. "
+                  "Use solid density only on modeled material volume. On a filled proxy for a hollow object "
+                  "use density_basis=effective_proxy and supply effective density for its occupied envelope."
                 + "\n"
                 + err,
                 real,
                 asset=key,
-            ),
-            check,
-        )
+            )
+            return seed_asset(spec, material[key]) if key in material else spec
+
+        assets[key] = cached(directory / (key + ".json"), generate, check)
     return plan, assets
